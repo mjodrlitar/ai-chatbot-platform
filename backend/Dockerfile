@@ -1,1 +1,14 @@
-FROM golang:1.25.3-trixie
+FROM golang:latest
+
+WORKDIR /app/server
+
+COPY go.mod go.sum ./
+
+RUN go mod tidy
+
+COPY . .
+
+EXPOSE 8080
+
+# Пока для разработки
+CMD [ "go", "run", "." ]
