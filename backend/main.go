@@ -13,5 +13,7 @@ func main() {
 	if err != nil {
 		os.Exit(1)
 	}
-	fmt.Printf(`something from env: %s`, os.Getenv("USER_NOW"))
+	for {
+
+	}
 }

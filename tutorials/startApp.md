@@ -4,7 +4,7 @@
 - Если нужно проверить приложение на целостность и работоспособность в общем, используйте:
 ```sh
 # Учитывая, что находитесь в корне проекта
-docker compose up --build -w
+docker compose up --build --watch
 ```
 - Это запустит: `frontend`, `backend`, `ai`, `nginx`, `db`, `db_admin`.
 - Подробнее в `docker-compose.yaml` и соответствующих `Dockerfile`.
