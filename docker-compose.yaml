@@ -51,6 +51,16 @@ services:
       db:
         condition: service_healthy
 
+  ai:
+    container_name: ai_module
+    build: ./ai
+    ports:
+      - "8000:8000"
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+
   proxy:
     container_name: proxy
     image: nginx:latest
@@ -58,8 +68,8 @@ services:
     depends_on:
       - client
     ports:
-      # для разработки - 8081
-      - "8081:80"
+      # не имейте установленный nginx на основной системе
+      - "80:80"
     volumes:
       - ./nginx:/etc/nginx/conf.d
 
