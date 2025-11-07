@@ -11,4 +11,4 @@ COPY . .
 EXPOSE 8000
 
 # Временно - требуется Unicorn (uv) и Fastapi/gRPC
-CMD [ "python" "main.py"]
+CMD [ "fastapi", "dev", "main.py" ]
