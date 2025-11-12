@@ -8,12 +8,9 @@ import (
 )
 
 func main() {
-	fmt.Println("hello")
+	fmt.Println("backend started")
 	err := godotenv.Load()
 	if err != nil {
 		os.Exit(1)
-	}
-	for {
-
 	}
 }

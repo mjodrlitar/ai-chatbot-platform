@@ -40,6 +40,14 @@ services:
     restart: always
     depends_on:
       - db
+    develop:
+      watch:
+        - action: rebuild 
+          path: ./frontend
+          target: /app/client
+          ignore:
+            - .git/
+            - node_modules/
 
   server:
     container_name: backend
@@ -50,7 +58,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
+    develop:
+      watch:
+        - action: rebuild
+          path: ./backend
+          target: /app/server
   ai:
     container_name: ai_module
     build: ./ai
@@ -72,6 +84,7 @@ services:
       - "80:80"
     volumes:
       - ./nginx:/etc/nginx/conf.d
+
 
 volumes:
   postgres_data:
