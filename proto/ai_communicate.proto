@@ -1,0 +1,7 @@
+syntax = "proto3"
+
+message GenerateRequest {
+    // Отправка запроса на генерацию
+    string message = 1;
+    // в процессе...
+}
