@@ -1,7 +1,60 @@
-syntax = "proto3"
+syntax = "proto3";
+
+package generation;
+
+service ResponseService {
+    rpc Generate (GenerateRequest) returns (ReplyRequest);
+}
+
+message Provider {
+    // if "custom", then require an 
+    // url-link with endpoint of generation 
+
+    // for example, it could be "electron-hub" or "chutes"
+    string providerName = 1;
+
+    // api key (must be decrypted on server)
+    string apiKey = 2;
+    
+    // must be provided us <company_or_model_series>/<model_name>
+    // for example, google/gemini-3-pro-preview
+    string model  = 3;
+
+    // if provider is custom or unknown, provide URL
+    string apiURL = 4;
+
+    // could be null - if null, use our prompt
+    string customPrompt = 5;
+
+    bool setThink = 6; // model can or cannot think
+    
+    string reasoningEffort = 7; // how he thinks, use it if possible
+}
+
+message UserSettings {
+    // from settings of generation
+    // + provider
+    uint32 tokenCount  = 1; // message size (or limit) from ai
+    float  temperature = 2; // how creatively the model responses
+    uint32 contextSize = 3; // how much messages user wanna keep
+
+    // settings of provider
+    Provider provider = 4;
+}
 
 message GenerateRequest {
-    // Отправка запроса на генерацию
-    string message = 1;
-    // в процессе...
+    string content = 1;
+
+    UserSettings settings = 2;
+    // still in progress
+}
+
+message ReplyRequest {
+    string content = 1;
+    
+    string thinkContent = 2; // could be null if user disabled it
+
+    uint32 outputTokens = 3; // for contextSize
+
+    // wip
 }
