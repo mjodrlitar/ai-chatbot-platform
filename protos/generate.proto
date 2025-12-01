@@ -1,11 +1,5 @@
 syntax = "proto3";
 
-package generation;
-
-service ResponseService {
-    rpc Generate (GenerateRequest) returns (ReplyRequest);
-}
-
 message Provider {
     // if "custom", then require an 
     // url-link with endpoint of generation 
@@ -57,4 +51,9 @@ message ReplyRequest {
     uint32 outputTokens = 3; // for contextSize
 
     // wip
+}
+
+// Generate Response
+service Response {
+    rpc Generate(GenerateRequest) returns (ReplyRequest) {}
 }
