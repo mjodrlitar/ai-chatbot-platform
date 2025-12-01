@@ -5,13 +5,13 @@
 # [  OK  ] - TEXT <also you can provide additional info>
 # thats ok to have 3-4 levels of logging, for example:
 #
-# OK - normal behavior
+# OK   - normal behavior
 # INFO - status of the system 
 # FAIL - the system is stopped by what?
 # WARN - smth not okay here (like uncorrect settings of generation)
 
 # use colors for recognizing types of errors by eye :)
-# ok - termColors.OKGREEN
+# ok   - termColors.OKGREEN
 # info - termColors.OKCYAN
 # fail - termColors.FAIL
 # warn - termColors.WARNING

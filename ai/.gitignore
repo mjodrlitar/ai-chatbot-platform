@@ -2,3 +2,4 @@
 .env.example
 # for developing
 venv/
+/__pycache__
