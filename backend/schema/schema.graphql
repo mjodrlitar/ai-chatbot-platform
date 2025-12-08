@@ -1,0 +1,59 @@
+type User {
+  id: ID! # uuid
+  username: String!
+
+  description: String # can be null
+  avatarURL: String  # frontend can handle default avatar
+
+  chatbots: [Chatbot!]
+  personas: [Persona!] 
+}
+
+type Chatbot {
+  id: ID!
+  # public info
+  name: String!
+  publicDescription: String
+  belongsTo: User!
+  avatarURL: String
+
+  tags: [Tag!]
+
+  # some booleans
+  isPublic: Boolean!
+  isHiddenInfo: Boolean!
+  
+
+  # generation info
+  # just to keep in mind - if hiddenInfo is True,
+  # we DONT return it to user! 
+  chatname: String # can be name field
+  description: String!
+  firstMessage: String!
+  
+  
+
+  sessionCount: Int! # how much chats with the bot
+  createdAt: String! # ISO-formated string
+  updatedAt: String!
+}
+
+type Persona {
+  id: ID!
+  name: String!
+  description: String!
+  avatarURL: String
+}
+
+type Tag {
+  name: String!
+}
+
+# 
+type Query {
+  
+}
+
+type Mutation {
+  
+}
