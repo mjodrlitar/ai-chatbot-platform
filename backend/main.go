@@ -13,6 +13,7 @@ import (
 )
 
 func main() {
+	fmt.Printf("[ DEBUG ] - memory amount to use: %v\n", utils.HashPasswordParams.Memory)
 	fmt.Println("[  OK  ] - Server started")
 	err := godotenv.Load()
 	if err != nil {
