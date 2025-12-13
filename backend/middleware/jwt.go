@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// use godotenv.Overload() for global envs
+// use godotenv.Load() for global envs
 var signKey = []byte(os.Getenv("jwtSignKey"))
 
 // dont forget verify password first!
