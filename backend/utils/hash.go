@@ -4,8 +4,7 @@ import (
 	"github.com/alexedwards/argon2id"
 )
 
-// its good to see a NORMAL module for
-// award-granded hash algo
+// its good to see a NORMAL module
 
 // use this variable when creating
 // and comparing passwords
