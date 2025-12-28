@@ -1,16 +1,12 @@
 package main
 
 import (
-	"fmt"
-	"os"
-
 	"github.com/joho/godotenv"
+	"server/db"
 )
 
 func main() {
-	fmt.Println("backend started")
-	err := godotenv.Load()
-	if err != nil {
-		os.Exit(1)
-	}
+	godotenv.Load()
+	db := db.Connection()
+	db.AutoMigrate()
 }

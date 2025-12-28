@@ -10,9 +10,9 @@ message Provider {
     // api key (must be decrypted on server)
     string apiKey = 2;
     
-    // must be provided us <company_or_model_series>/<model_name>
+    // must be provided like <company_or_model_series>/<model_name>
     // for example, google/gemini-3-pro-preview
-    string model  = 3;
+    string modelName  = 3;
 
     // if provider is custom or unknown, provide URL
     string apiURL = 4;

@@ -1,0 +1,97 @@
+type User {
+  id: ID! # uuid
+  username: String!
+  email: String!
+
+  description: String # can be null
+  avatarURL: String  # frontend can handle default avatar
+
+  chatbots: [Chatbot!]
+  personas: [Persona!]
+
+  createdAt: String!
+  updatedAt: String!
+
+  chats: [Session!]! # could be [] or [list...]
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type GenerationSettings {
+  token: Int!
+  temperature: Float!
+  contextSize: Int!
+
+  provider: Provider!
+}
+
+type Provider {
+  providerName: String!
+  apiKey: String!
+  modelName: String!
+  apiURL: String # non-required (except "custom")
+
+  customPrompt: String # can be provided by user
+  setThink: Boolean # actually, default is "True"
+  reasoningEffort: String # low, medium or high... 
+}
+
+type Chatbot {
+  id: ID!
+  # public info
+  name: String!
+  publicDescription: String
+  belongsTo: User!
+  avatarURL: String
+
+  tags: [Tag!]
+
+  # some booleans
+  isPublic: Boolean!
+  isHiddenInfo: Boolean!
+  
+
+  # generation info
+  # just to keep in mind - if hiddenInfo is True,
+  # we DONT return it to user! 
+  chatname: String # can be name field
+  description: String!
+  firstMessage: String!
+  scenario: String
+  messageFormat: String
+  
+
+  sessionCount: Int! # how much chats with the bot
+  createdAt: String! # ISO-formated string
+  updatedAt: String!
+}
+
+type Persona {
+  id: ID!
+  name: String!
+  description: String!
+  avatarURL: String
+
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Session {
+  
+}
+
+type Tag {
+  name: String!
+}
+
+# 
+type Query {
+  
+}
+
+type Mutation {
+  login(email: String!, password: String!): AuthPayload
+}
