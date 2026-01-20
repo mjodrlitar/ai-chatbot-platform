@@ -12,7 +12,7 @@ type User {
   createdAt: String!
   updatedAt: String!
 
-  chats: [Session!]! # could be [] or [list...]
+  chats: [Session!] # could be [] or [list...]
 }
 
 type AuthPayload {
@@ -21,7 +21,7 @@ type AuthPayload {
 }
 
 type GenerationSettings {
-  token: Int!
+  tokenMaximum: Int!
   temperature: Float!
   contextSize: Int!
 
@@ -36,6 +36,10 @@ type Provider {
 
   customPrompt: String # can be provided by user
   setThink: Boolean # actually, default is "True"
+
+  # note: **NOT ALL** providers can do this.
+  # on frontend part verify oportunity of provider
+  # to handle with this
   reasoningEffort: String # low, medium or high... 
 }
 
@@ -57,34 +61,52 @@ type Chatbot {
   # generation info
   # just to keep in mind - if hiddenInfo is True,
   # we DONT return it to user! 
-  chatname: String # can be name field
+  localname: String # can be name field
   description: String!
   firstMessage: String!
   scenario: String
   messageFormat: String
   
 
-  sessionCount: Int! # how much chats with the bot
+  sessionCount: Int! # how many chats with the bot
   createdAt: String! # ISO-formated string
   updatedAt: String!
 }
 
 type Persona {
   id: ID!
-  name: String!
-  description: String!
+  name: String! # for generation
+  description: String! # for generation
   avatarURL: String
 
   createdAt: String!
   updatedAt: String!
 }
 
+type Message {
+  id: ID!
+  role: String! # assistant or user
+  content: String!
+  tokenSize: Int!
+
+  createdAt: String! # ISO-formated string
+  updatedAt: String!
+}
+
 type Session {
-  
+  id: ID!
+  chatname: String!
+
+  messages: [Message!]!
+  createdAt: String 
+  # note: our aim is date of update 
+  # for correct of history of sessions 
+  updatedAt: String!
 }
 
 type Tag {
   name: String!
+  count: Int! # maybe will be used for searching? 
 }
 
 # 
@@ -93,5 +115,7 @@ type Query {
 }
 
 type Mutation {
-  login(email: String!, password: String!): AuthPayload
+  # user mutations
+  registerUser(username: String!, email: String!, password: String!)
+  loginUser(email: String!, password: String!): AuthPayload
 }

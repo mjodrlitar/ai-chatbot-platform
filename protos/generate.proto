@@ -1,4 +1,5 @@
 syntax = "proto3";
+package services.ai;
 
 message Provider {
     // if "custom", then require an 
@@ -7,7 +8,7 @@ message Provider {
     // for example, it could be "electron-hub" or "chutes"
     string providerName = 1;
 
-    // api key (must be decrypted on server)
+    // api key (must be decrypted on __server__)
     string apiKey = 2;
     
     // must be provided like <company_or_model_series>/<model_name>
@@ -28,19 +29,42 @@ message Provider {
 message UserSettings {
     // from settings of generation
     // + provider
-    uint32 tokenCount  = 1; // message size (or limit) from ai
-    float  temperature = 2; // how creatively the model responses
-    uint32 contextSize = 3; // how much messages user wanna keep
+    uint32 tokenMaximum  = 1; // message size (or limit) from ai
+    float  temperature = 2; // how creative the model responses
+    // removed contextSize due collecting messages on the server (will be collected on the server)
 
     // settings of provider
     Provider provider = 4;
 }
 
-message GenerateRequest {
-    string content = 1;
+message ChatbotData {
+    // info for generation
+    string name = 1; // "localname" from schema
+    string description = 2;
+    string firstMessage = 3;
+    string scenario = 4; // optional
+    string messageFormat = 5; // optional. Maybe to do hybrid prompt? 
+}
 
-    UserSettings settings = 2;
-    // still in progress
+message PersonaData {
+    string name = 1; 
+    string description = 2;
+}
+
+message GenerateRequest {
+    
+    message Message {
+        string content = 1;
+        // aka assistant or user (iirc some providers can rename "assistant")
+        // (try to keep role "assistant")
+        string role = 2;
+    }
+    repeated Message context = 1;
+    ChatbotData chatbotData = 2;
+    PersonaData personaData = 3;
+
+    // provider + generation settings
+    UserSettings settings = 4;
 }
 
 message ReplyRequest {
