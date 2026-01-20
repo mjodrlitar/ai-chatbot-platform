@@ -1,6 +1,8 @@
 syntax = "proto3";
 package services.ai;
 
+option go_package = "server/utils";
+
 message Provider {
     // if "custom", then require an 
     // url-link with endpoint of generation 

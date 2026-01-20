@@ -1,12 +1,16 @@
 package main
 
 import (
-	"github.com/joho/godotenv"
 	"server/db"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
 	godotenv.Load()
-	db := db.Connection()
+	db, err := db.Connection()
+	if err != nil {
+		panic("wtf")
+	}
 	db.AutoMigrate()
 }
