@@ -12,7 +12,7 @@ type User {
   createdAt: String!
   updatedAt: String!
 
-  chats: [Session!] # could be [] or [list...]
+  chats: [Chat!] # could be [] or [list...]
 }
 
 type AuthPayload {
@@ -93,7 +93,7 @@ type Message {
   updatedAt: String!
 }
 
-type Session {
+type Chat {
   id: ID!
   chatname: String!
 
