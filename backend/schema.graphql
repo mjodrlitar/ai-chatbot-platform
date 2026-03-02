@@ -25,10 +25,11 @@ type GenerationSettings {
   temperature: Float!
   contextSize: Int!
 
-  provider: Provider!
+  provider: Provider
 }
 
 type Provider {
+  belongsTo: User!
   providerName: String!
   apiKey: String!
   modelName: String!
@@ -63,7 +64,7 @@ type Chatbot {
   # we DONT return it to user! 
   localname: String # can be name field
   description: String!
-  firstMessage: String!
+  firstMessage: String! # didnt used in generation, but used for starting a chat
   scenario: String
   messageFormat: String
   
@@ -100,7 +101,7 @@ type Chat {
   messages: [Message!]!
   createdAt: String 
   # note: our aim is date of update 
-  # for correct of history of sessions 
+  # for correct history of sessions 
   updatedAt: String!
 }
 
@@ -111,11 +112,11 @@ type Tag {
 
 # 
 type Query {
-  
+  # get data
 }
 
 type Mutation {
-  # user mutations
-  registerUser(username: String!, email: String!, password: String!)
+  # user mutations (creations of anything)
+  registerUser(username: String!, email: String!, password: String!): User
   loginUser(email: String!, password: String!): AuthPayload
 }

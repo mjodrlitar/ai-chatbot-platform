@@ -7,11 +7,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"server/middleware/aiGRPC"
 
 	"syscall"
 	"time"
 
 	"github.com/joho/godotenv"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func main() {
@@ -22,12 +25,21 @@ func main() {
 	// 	slog.Error(fmt.Sprint("Error starting DB: %s", err.Error()))
 	// 	os.Exit(1)
 	// }
-
 	server := &http.Server{
 		Addr:        string(os.Getenv("SERVER_ADDR")),
 		ReadTimeout: 5 * time.Second,
 		IdleTimeout: 60 * time.Second,
 	}
+
+	conn, err := grpc.NewClient(os.Getenv("GRPC_URL"), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		// Max, think about what to do if grpc is broken
+		slog.Error(fmt.Sprintf("AI cannot be accessed due no connection via gRPC: %s", err.Error()))
+	}
+	defer conn.Close()
+
+	// grpc client
+	grpcClient := aiGRPC.NewResponseClient(conn)
 
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -36,12 +48,18 @@ func main() {
 		}
 	}()
 
-	slog.Info(fmt.Sprint("Successfully startd an HTTP server at ", server.Addr))
+	slog.Info(fmt.Sprint("Successfully started an HTTP server at ", server.Addr))
 
+	// context section
 	signalCtx, signalStop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer signalStop()
 
 	<-signalCtx.Done()
+
+	// Настя подметила, что начали появляться частые проблемы с провайдерами, поэтому такой таймаут
+	// дальнейший контекст используется при генерации из middleware
+	grpcCtx, grpcCancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer grpcCancel()
 
 	generalCtx, stopServer := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopServer()
