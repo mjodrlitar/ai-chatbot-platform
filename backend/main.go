@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"server/db"
 	"server/middleware/aiGRPC"
 
 	"syscall"
@@ -19,12 +20,20 @@ import (
 
 func main() {
 	// DEBUG
-	godotenv.Load("../.env.example")
+	godotenv.Load(".env.example")
 
-	// if db, err := db.Connection(); err != nil {
-	// 	slog.Error(fmt.Sprint("Error starting DB: %s", err.Error()))
-	// 	os.Exit(1)
-	// }
+	db, err := db.Connection()
+	if err != nil {
+		slog.Error(fmt.Sprint(err.Error()))
+		os.Exit(1)
+	}
+
+	// to make db proper closure afterwards
+	postgres, err := db.DB()
+	if err != nil {
+		slog.Error(err.Error())
+	}
+
 	server := &http.Server{
 		Addr:        string(os.Getenv("SERVER_ADDR")),
 		ReadTimeout: 5 * time.Second,
@@ -44,18 +53,17 @@ func main() {
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			slog.Error(fmt.Sprintf("Error starting an HTTP server: %s", err.Error()))
-			os.Exit(1)
+			return
 		}
 	}()
 
 	slog.Info(fmt.Sprint("Successfully started an HTTP server at ", server.Addr))
 
-	// context section
 	signalCtx, signalStop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer signalStop()
 
 	<-signalCtx.Done()
-
+	slog.Info("Captured shutdown signal")
 	// Настя подметила, что начали появляться частые проблемы с провайдерами, поэтому такой таймаут
 	// дальнейший контекст используется при генерации из middleware
 	grpcCtx, grpcCancel := context.WithTimeout(context.Background(), 3*time.Minute)
@@ -64,8 +72,9 @@ func main() {
 	generalCtx, stopServer := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopServer()
 
+	postgres.Close()
 	if err := server.Shutdown(generalCtx); err != nil {
-		slog.Error("Error gracufully shutting down an HTTP server")
+		slog.Error(fmt.Sprintf("Error gracufully shutting down an HTTP server: %s", err.Error()))
 		os.Exit(1)
 	}
 	slog.Info("An HTTP server has been gracefully shutted down")

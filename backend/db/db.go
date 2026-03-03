@@ -2,30 +2,31 @@ package db
 
 import (
 	"fmt"
+	"os"
+
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"os"
 )
 
 func buildDSN() string {
 	// non-production version
 	var (
-		user   = os.Getenv("PG_USERNAME")
-		pass   = os.Getenv("PG_PASSWORD")
-		host   = "localhost"
+		user   = os.Getenv("POSTGRES_USER")
+		pass   = os.Getenv("POSTGRES_PASSWORD")
+		host   = "db"
 		port   = "5432"
-		dbname = os.Getenv("PG_DB")
+		dbname = os.Getenv("POSTGRES_DB")
 	)
 
 	return fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=Europe/Moscow",
 		host, user, pass, dbname, port)
 }
 func Connection() (*gorm.DB, error) {
+	dsn := buildDSN()
 	// i dont see any reason to override config of gorm
-	db, err := gorm.Open(postgres.Open(buildDSN()), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		fmt.Println("Something went wrong (db.go)")
-		return nil, err
+		return nil, fmt.Errorf("Error connecting to %s: %w", dsn, err)
 	}
 	return db, nil
 }
