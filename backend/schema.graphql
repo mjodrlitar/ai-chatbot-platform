@@ -40,18 +40,44 @@ type AuthPayload {
 }
 
 type GenerationSettings {
-  tokenMaximum: Int!
-  temperature: Float!
-  contextSize: Int!
+  id: ID!
+  belongsTo: User!
+  tokenMaximum: Int
+  temperature: Float
+  contextSize: Int
+}
 
-  provider: Provider
+input GenerationSettingsInput {
+  id: ID!
+  belongsToID: ID!
+  tokenMaximum: Int
+  temperature: Float
+  contextSize: Int
 }
 
 type Provider {
+  id: ID!
   belongsTo: User!
-  providerName: String!
-  apiKey: String!
-  modelName: String!
+  providerName: String
+  apiKey: String
+  modelName: String
+  apiURL: String # non-required (except "custom")
+
+  customPrompt: String # can be provided by user
+  setThink: Boolean # actually, default is "True"
+
+  # note: **NOT ALL** providers can do this.
+  # on frontend part verify oportunity of provider
+  # to handle with this
+  reasoningEffort: String # low, medium or high... 
+}
+
+input ProviderInput {
+  id: ID!
+  belongsToID: ID
+  providerName: String
+  apiKey: String
+  modelName: String
   apiURL: String # non-required (except "custom")
 
   customPrompt: String # can be provided by user
@@ -97,10 +123,10 @@ input ChatbotFields {
   id: ID!
   name: String
   publicDescription: String
-  belongsTo: User
+  belongsToID: ID
   avatarURL: String
 
-  tags: [Tag]
+  tags: [String]
 
   isPublic: Boolean
   isHiddenInfo: Boolean
@@ -130,6 +156,7 @@ type Persona {
 
 input PersonaFields {
   id: ID!
+  belongsToID: ID!
   name: String
   description: String
   avatarURL: String
@@ -143,6 +170,11 @@ type Message {
 
   createdAt: Time # ISO-formated string
   updatedAt: Time
+}
+
+input MessageInput {
+  role: String!
+  content: String!
 }
 
 type Chat {
@@ -164,8 +196,8 @@ type Chat {
 input NewChat {
   id: ID!
   chatname: String
-  persona: Persona
-  chatbot: Chatbot
+  personaID: ID
+  chatbotID: ID
 }
 
 type Tag {
@@ -195,9 +227,9 @@ type Query {
   # bot related
   getChatBot(id: ID!): Chatbot!
     # there will be some combinations with getting a bot
+    @hasAuthToken # there in case if we take OUR bot
     @belongsTo
     @isPublic
-    @hasAuthToken # there in case if we take OUR bot
   getBotsList(id: ID!): [Chatbot]!
     # we can get user's bots or foreign user bots
     @isPublic
@@ -205,8 +237,8 @@ type Query {
     @hasAuthToken
   # persona related
   getPersonaList(user_id: ID!): [Persona]!
-    @belongsTo
     @hasAuthToken
+    @belongsTo
   getPersona(id: ID!): Persona!
     # after getting a list we can send request to get one persona
     @hasAuthToken
@@ -219,6 +251,16 @@ type Query {
   getChatMessages(id: ID!): [Message!]!
     @hasAuthToken
     @belongsTo
+  # gensettings and provider
+  getGenerationSettings(id: ID!): GenerationSettings!
+    @hasAuthToken
+    @belongsTo 
+  getProviderList(user_id: ID!): [Provider!]!
+    @hasAuthToken
+    @belongsTo 
+  getProvider(id: ID!): Provider!
+    @hasAuthToken
+    @belongsTo 
 }
 
 type Mutation {
@@ -273,16 +315,32 @@ type Mutation {
     @belongsTo
   
   # message thing
-  sendMessage(chat_id: ID!, messageContent: Message!): Message!
+  sendMessage(chat_id: ID!, messageContent: MessageInput!): Message!
     @hasAuthToken
     @belongsTo
   deleteMessage(messageID: ID!): ID!
     @hasAuthToken
     @belongsTo
-  editMessage(messageID: ID!, messageContent: Message): Message!
+  editMessage(messageID: ID!, messageContent: MessageInput!): Message!
     @hasAuthToken
     @belongsTo
   
   # generation settings
-  # wip cuz i tired for a little
+  # note: we cannot delete them
+  addGenerationSettings(settings: GenerationSettingsInput!): GenerationSettings!
+    @hasAuthToken
+  editGenerationSettings(id: ID!, settings: GenerationSettingsInput): GenerationSettings!
+    @hasAuthToken
+    @belongsTo
+  # provider
+  # we can add, remove and edit them
+  addProvider(provider: ProviderInput!): Provider!
+    @hasAuthToken
+    @belongsTo
+  editProvider(id: ID!, provider: ProviderInput): Provider!
+    @hasAuthToken
+    @belongsTo
+  deleteProvider(id: ID!): ID!
+    @hasAuthToken
+    @belongsTo
 }
