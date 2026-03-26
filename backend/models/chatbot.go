@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -10,9 +11,10 @@ type Chatbot struct {
 	gorm.Model
 	Name              string
 	PublicDescription string
-	BelongsTo         User
+	UserID            uuid.UUID
+	BelongsTo         User `gorm:"foreignKey:UserID"`
 	AvatarURL         string
-	Tags              []Tag
+	Tags              []Tag `gorm:"foreignKey:ID"`
 	IsPublic          bool
 	IsHiddenInfo      bool
 	LocalName         string

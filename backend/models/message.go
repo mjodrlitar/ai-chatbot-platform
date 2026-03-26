@@ -11,7 +11,8 @@ type Message struct {
 	Role      string
 	Content   string
 	TokenSize uint16
-	BelongsTo Chat
+	ChatID    uint16
+	BelongsTo Chat `gorm:"foreignKey:ChatID"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -9,5 +10,6 @@ type Persona struct {
 	Name        string
 	Description string
 	AvatarURL   string
-	BelongsTo   User
+	UserID      uuid.UUID `gorm:"type:uuid"`
+	BelongsTo   User      `gorm:"foreignKey:UserID"`
 }

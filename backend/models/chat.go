@@ -5,5 +5,5 @@ import "gorm.io/gorm"
 type Chat struct {
 	gorm.Model
 	Chatname string
-	Messages []Message
+	Messages []Message `gorm:"foreignKey:ChatID"`
 }
