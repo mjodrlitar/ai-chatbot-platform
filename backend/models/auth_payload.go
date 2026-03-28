@@ -1,6 +1,6 @@
 package models
 
 type AuthPayload struct {
-	Token string
-	User  User
+	Token  string `gorm:"unique; not null"`
+	UserID User   `gorm:"foreignKey:ID; not null"`
 }

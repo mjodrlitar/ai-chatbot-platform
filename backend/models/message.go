@@ -7,12 +7,11 @@ import (
 )
 
 type Message struct {
-	ID        uuid.UUID
-	Role      string
-	Content   string
-	TokenSize uint16
-	ChatID    uint16
-	BelongsTo Chat `gorm:"foreignKey:ChatID"`
+	ID        uuid.UUID `gorm:"type:uuid; index"`
+	Role      string    `gorm:"not null"`
+	Content   string    `gorm:"not null"`
+	TokenSize uint16    `gorm:"not null"`
+	ChatID    Chat      `gorm:"foreignKey:ID"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

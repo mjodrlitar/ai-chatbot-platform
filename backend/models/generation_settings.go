@@ -1,9 +1,13 @@
 package models
 
+import (
+	"gorm.io/gorm"
+)
+
 type GenerationSettings struct {
-	TokenMaximum uint32
-	Temperature  float32
-	ContextSize  uint32
-	BelongsTo    User
-	Provider     Provider
+	gorm.Model
+	TokenMaximum uint32  `gorm:"not null"`
+	Temperature  float32 `gorm:"not null"`
+	ContextSize  uint32  `gorm:"not null"`
+	User         User    `gorm:"foreignKey:ID"`
 }
