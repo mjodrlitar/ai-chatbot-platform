@@ -10,7 +10,8 @@ type Chatbot struct {
 	ID                uuid.UUID `gorm:"primaryKey; index; type:uuid"`
 	Name              string    `gorm:"not null;"`
 	PublicDescription string
-	UserID            User `gorm:"foreignKey:ID"`
+	UserID            uuid.UUID
+	User              User `gorm:"foreignKey:UserID"`
 	AvatarURL         string
 	Tags              []Tag  `gorm:"foreignKey:ID"`
 	IsPublic          bool   `gorm:"not null"`

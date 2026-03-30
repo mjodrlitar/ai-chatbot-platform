@@ -13,6 +13,9 @@ type User struct {
 	Email       string    `gorm:"not null; unique"`
 	Description string
 	AvatarUrl   string
+	Chatbots    []Chatbot
+	Chats       []Chat `gorm:"foreignKey:ID"`
+	Personas    []Persona
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }

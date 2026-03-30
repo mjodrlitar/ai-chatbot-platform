@@ -9,5 +9,5 @@ type Persona struct {
 	Name        string `gorm:"not null"`
 	Description string `gorm:"not null"`
 	AvatarURL   string
-	User        User `gorm:"foreignKey:ID"`
+	UserID      User `gorm:"foreignKey:ID"`
 }

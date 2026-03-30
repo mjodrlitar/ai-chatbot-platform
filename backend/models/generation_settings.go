@@ -1,6 +1,7 @@
 package models
 
 import (
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -9,5 +10,6 @@ type GenerationSettings struct {
 	TokenMaximum uint32  `gorm:"not null"`
 	Temperature  float32 `gorm:"not null"`
 	ContextSize  uint32  `gorm:"not null"`
-	User         User    `gorm:"foreignKey:ID"`
+	UserID       uuid.UUID
+	User         User `gorm:"foreignKey:UserID"`
 }

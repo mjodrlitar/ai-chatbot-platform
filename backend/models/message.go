@@ -11,7 +11,8 @@ type Message struct {
 	Role      string    `gorm:"not null"`
 	Content   string    `gorm:"not null"`
 	TokenSize uint16    `gorm:"not null"`
-	ChatID    Chat      `gorm:"foreignKey:ID"`
+	ChatID    uuid.UUID `gorm:"type:uuid"`
+	chat      Chat      `gorm:"foreignKey:ChatID"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

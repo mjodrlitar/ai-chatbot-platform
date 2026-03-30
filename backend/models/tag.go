@@ -10,6 +10,6 @@ type Tag struct {
 
 type ChatbotTag struct {
 	ID        uuid.UUID `gorm:"type:uuid; index"`
-	ChatbotID uuid.UUID `gorm:"type:uuid; unique"`
-	TagID     uint16    `gorm:"type:uuid; unique"`
+	ChatbotID Chatbot   `gorm:"type:uuid; foreignKey:ID"`
+	TagID     Tag       `gorm:"type:uuid; foreignKey:ID"`
 }
