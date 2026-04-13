@@ -5,6 +5,7 @@ import chatsSlice from "./slices/chatsSlice";
 import userBotsSlice from "./slices/userBotsSlice";
 import userPersonasSlice from "./slices/userPersonasSlice";
 import messageSlice from "./slices/messageSlice";
+import selectedBotSlice from "./slices/selectedBotSlice";
 
 export const store = configureStore({
 	reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
 		userBots: userBotsSlice.reducer,
 		userPersonas: userPersonasSlice.reducer,
 		message: messageSlice.reducer,
+		selectedBot: selectedBotSlice.reducer,
 	},
 });
 

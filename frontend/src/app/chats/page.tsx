@@ -10,12 +10,23 @@ import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
 
+interface IChatSession {
+	id: string;
+	chatbot: {
+		avatar: string;
+		name: string;
+	};
+	last_message: string;
+}
+
 const ChatInterface: React.FC = () => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const { readSessions } = useSessionService();
 	const { chats } = useSelector((state: RootState) => state.chats);
-	const [filteredChats, setFilteredChats] = useState(chats);
+	const [filteredChats, setFilteredChats] = useState<IChatSession[] | null>(
+		chats
+	);
 
 	const dispatch = useDispatch();
 	const router = useRouter();
@@ -25,14 +36,18 @@ const ChatInterface: React.FC = () => {
 			setFilteredChats(chats);
 			return;
 		}
+		if (!chats) {
+			setFilteredChats([]);
+			return;
+		}
 		setFilteredChats(
-			chats.filter((chat) =>
+			(chats as IChatSession[]).filter((chat) =>
 				chat.chatbot.name
 					.toLowerCase()
 					.includes(searchQuery.toLowerCase())
 			)
 		);
-	}, [searchQuery]);
+	}, [searchQuery, chats]);
 
 	useEffect(() => {
 		(async function getBots() {
@@ -56,7 +71,7 @@ const ChatInterface: React.FC = () => {
 		})();
 	}, []);
 
-	const redirect = async (e: MouseEvent, chat) => {
+	const redirect = async (e: React.MouseEvent, chat: IChatSession) => {
 		e.preventDefault();
 
 		router.push(`/chats/${chat.id}`);
@@ -79,7 +94,7 @@ const ChatInterface: React.FC = () => {
 			{isLoading ? (
 				<Loading />
 			) : (
-				chats && (
+				filteredChats && (
 					<div className="space-y-4 flex-1 overflow-y-auto">
 						{filteredChats.map((chat) => {
 							return (

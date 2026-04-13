@@ -3,7 +3,7 @@ import useUserService from "@/api/user_service";
 import Card from "@/components/Card";
 import Loading from "@/components/Loading";
 import { useWindow } from "@/hooks/window";
-import { RootState } from "@reduxjs/toolkit/query";
+import { RootState } from "@/store/store";
 import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -15,10 +15,14 @@ const UserPage = () => {
 	const [userDevice, setUserDevice] = useState(windowWidth);
 	const router = useRouter();
 
-	const [userInfo, setUserInfo] = useState(null);
+	const [userInfo, setUserInfo] = useState<{
+		user: { avatar: string; username: string; email: string; date_joined: string };
+		bots: Array<{ id: string }>;
+		description: string;
+	} | null>(null);
 	const [isLoading, setLoading] = useState(false);
 	const { readUser } = useUserService();
-	const userId = useParams();
+	const userId = useParams() as { id: string };
 
 	useEffect(() => {
 		setUserDevice(windowWidth);
@@ -26,9 +30,10 @@ const UserPage = () => {
 
 	useEffect(() => {
 		(async function getUserData() {
+			if (!userId.id) return;
 			setLoading(true);
 			try {
-				const response = await readUser(userId.id);
+				const response = await readUser(userId.id as string);
 				console.log(response);
 
 				if (!response) {
@@ -41,7 +46,7 @@ const UserPage = () => {
 				setLoading(false);
 			}
 		})();
-	}, []);
+	}, [userId.id]);
 
 	function redirect(id: string) {
 		router.push(`/bot/${id}`);

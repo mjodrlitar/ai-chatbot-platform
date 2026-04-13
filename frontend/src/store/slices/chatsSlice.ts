@@ -12,14 +12,14 @@ export const chatsSlice = createSlice({
 		initChats: (state, { payload }) => {
 			state.chats = payload;
 		},
-		removeChat: ({ chats }, { payload }) => {
-			chats = chats.filter((chat) => chat.id != payload.id);
+		removeChat: (state, { payload }) => {
+			state.chats = state.chats.filter((chat) => chat.id != payload.id);
 		},
-		addChat: ({ chats }, { payload }) => {
-			chats = [...chats, payload];
+		addChat: (state, { payload }) => {
+			state.chats = [...state.chats, payload];
 		},
-		setSelectedChat: ({ selectedChat }, { payload }) => {
-			selectedChat = payload.payload;
+		setSelectedChat: (state, { payload }) => {
+			state.selectedChat = payload;
 		},
 	},
 });

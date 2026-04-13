@@ -18,7 +18,7 @@ export default function useSessionService() {
 			// хотя по сути должно сразу перекидывать в чат
 			// и сразу быть произведен метод readMessages
 			// (оставлен) здесь т.к. задействуется метод
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_CREATE");
 		}
 	};
@@ -109,7 +109,7 @@ export default function useSessionService() {
 			const res = await apiClient.get("c/list/chats");
 
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_READ");
 		}
 	};
@@ -122,7 +122,7 @@ export default function useSessionService() {
 			console.log(res, id);
 
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_READ_BOT_SESSIONS");
 		}
 	};
@@ -134,7 +134,7 @@ export default function useSessionService() {
 		try {
 			const res = await apiClient.get(`c/list/chats/${session}`);
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_GET_SESSION");
 		}
 	};
@@ -145,7 +145,7 @@ export default function useSessionService() {
 		try {
 			const res = await apiClient.delete(`c/delete/${session_id}`);
 			return res.status; // 204 должно вернуть
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_DELETE");
 		}
 	};
@@ -212,7 +212,7 @@ export default function useSessionService() {
 		try {
 			const res = await apiClient.get(`c/list/messages/${session}`);
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("M_ERROR_GET_MESSAGES");
 		}
 	};
@@ -225,12 +225,12 @@ export default function useSessionService() {
 		// Температура устанавливается в диапазоне от 0.1 до 1
 		// токены от 1 до 10000 (но дать возможность пользователю самому прописать значение)
 		const data = new FormData();
-		if (tokens !== undefined) data.append("tokens", tokens);
-		if (temperature !== undefined) data.append("temperature", temperature);
+		if (tokens !== undefined) data.append("tokens", String(tokens));
+		if (temperature !== undefined) data.append("temperature", String(temperature));
 		try {
 			const res = await apiClient.patch(`c/update/${session}`, data);
 			return res.data; // должен вернуть 200 OK
-		} catch (error: any) {
+		} catch {
 			throw new Error("S_ERROR_UPDATE_SETTINGS_GENERATION");
 		}
 	};

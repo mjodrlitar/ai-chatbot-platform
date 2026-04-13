@@ -12,10 +12,11 @@ const Message = () => {
 	const dispatch = useDispatch();
 
 	useEffect(() => {
-		setTimeout(() => {
+		const timer = setTimeout(() => {
 			dispatch(closeMessage());
 		}, 10000);
-	});
+		return () => clearTimeout(timer);
+	}, []);
 
 	function close() {
 		dispatch(closeMessage());

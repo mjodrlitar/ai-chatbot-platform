@@ -23,7 +23,7 @@ export function useAuth() {
 			} else {
 				return -1;
 			}
-		} catch (error: any) {
+		} catch {
 			throw new Error("U_ERROR_LOGIN");
 		}
 	};
@@ -62,7 +62,7 @@ export function useAuth() {
 					}
 				}
 			}
-		} catch (error: any) {
+		} catch {
 			throw new Error("U_ERROR_REGISTER");
 		}
 	};

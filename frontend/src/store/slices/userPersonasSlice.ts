@@ -8,11 +8,11 @@ export const userPersonasSlice = createSlice({
 	name: "userPersonas",
 	initialState,
 	reducers: {
-		removeUserPersona: ({ userPersonas }, { payload }) => {
-			userPersonas = userPersonas.filter((bot) => bot.id != payload.id);
+		removeUserPersona: (state, { payload }) => {
+			state.userPersonas = state.userPersonas.filter((persona) => persona.id != payload.id);
 		},
-		addUserPersona: ({ userPersonas }, { payload }) => {
-			userPersonas = [...userPersonas, payload];
+		addUserPersona: (state, { payload }) => {
+			state.userPersonas = [...state.userPersonas, payload];
 		},
 		initUserPersonas: (state, { payload }) => {
 			state.userPersonas = payload;

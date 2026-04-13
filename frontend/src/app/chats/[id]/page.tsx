@@ -7,6 +7,7 @@ import useSessionService from "@/api/session_service";
 import Loading from "@/components/Loading";
 import { openMessage } from "@/store/slices/messageSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { IMessage } from "@/interfaces/chat";
 import {
 	infoIcon,
 	leftIcon,
@@ -33,7 +34,7 @@ const Chat = () => {
 	const [messageInput, setMessageInput] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 
-	const [messages, setMessages] = useState([]);
+	const [messages, setMessages] = useState<IMessage[]>([]);
 	const [botChats, setBotChats] = useState(null);
 	const [chatsLoading, setChatsLoading] = useState(false);
 
@@ -46,7 +47,13 @@ const Chat = () => {
 	const params = useParams();
 	const { selectedTheme } = useSelector((state: RootState) => state);
 
-	const [chatInfo, setChatInfo] = useState(null);
+	const [chatInfo, setChatInfo] = useState<{
+		chatbot: {
+			avatar: string;
+			name: string;
+		};
+		session: unknown;
+	} | null>(null);
 
 	const windowWidth = useWindow();
 	const [userDevice, setUserDevice] = useState(windowWidth);
@@ -56,10 +63,11 @@ const Chat = () => {
 
 	useEffect(() => {
 		(async function () {
+			if (!params.id) return;
 			try {
 				setIsLoading(true);
 
-				const response = await readSession(params.id);
+				const response = await readSession(params.id as string);
 
 				console.log(response);
 
@@ -75,30 +83,35 @@ const Chat = () => {
 				setIsLoading(false);
 			}
 		})();
-	}, []);
+	}, [params.id]);
 
 	const inputRef = useRef<HTMLInputElement>(null);
 	const sendRef = useRef<HTMLButtonElement>(null);
 
-	const send = async (e: MouseEvent | KeyboardEvent) => {
+	const send = async (e: React.MouseEvent | React.KeyboardEvent) => {
 		e.preventDefault();
+		if (!inputRef.current || !sendRef.current || !params.id) return;
 		inputRef.current.disabled = true;
 		sendRef.current.disabled = true;
 		setIsMessageSending(true);
 		if (!messageInput.trim() || !chatInfo) return;
 
-		const tempMessage = {
-			id: `temp-${Date.now()}`,
+		const tempMessage: IMessage = {
+			id: Date.now(),
 			content: messageInput,
 			role: "user",
-			timestamp: new Date().toISOString(),
+			timestamp: new Date(),
+			session: params.id as string,
+			name: "",
+			avatar: null,
+			eval_count: 0,
 			status: "pending",
 		};
 
 		setMessages((prev) => [...prev, tempMessage]);
 
 		try {
-			const response = await sendMessage(params.id, messageInput);
+			const response = await sendMessage(params.id as string, messageInput);
 			console.log(response);
 
 			if (!response) {

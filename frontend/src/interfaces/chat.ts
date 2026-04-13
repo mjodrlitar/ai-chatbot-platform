@@ -3,10 +3,11 @@ export interface IMessage {
 	session: string;
 	role: string;
 	name: string;
-	avatar: File | null;
+	avatar: File | string | null;
 	content: string;
 	timestamp: Date;
 	eval_count: number;
+	status?: "pending" | "send" | "error";
 }
 
 export interface Chat {

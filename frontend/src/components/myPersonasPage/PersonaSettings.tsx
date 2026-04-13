@@ -10,11 +10,17 @@ import { openMessage } from "@/store/slices/messageSlice";
 import DeleteConfirm from "../DeleteConfirm";
 import AvatarChange from "../AvatarChange";
 
+interface PersonaSettingsProps {
+	initialPersona: IPersona;
+	setSelectedPersona: React.Dispatch<React.SetStateAction<IPersona | null>>;
+	updatePersonasList: () => Promise<void>;
+}
+
 const PersonaSettings = ({
 	initialPersona,
 	setSelectedPersona,
 	updatePersonasList,
-}: IPersona) => {
+}: PersonaSettingsProps) => {
 	const windowWidth = useWindow();
 	const [userDevice, setUserDevice] = useState(windowWidth);
 	const [isChange, setIsChange] = useState(false);

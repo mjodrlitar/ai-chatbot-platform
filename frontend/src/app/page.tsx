@@ -89,7 +89,7 @@ export default function Home() {
 	}
 
 	const scroll = useRef<HTMLDivElement>(null);
-	const observer = useRef(null);
+	const observer = useRef<IntersectionObserver | null>(null);
 
 	useEffect(() => {
 		if (!scroll.current) return;
@@ -121,7 +121,8 @@ export default function Home() {
 				}`}
 			>
 				<h1 className="playpen text-4xl text-white">
-					Добро пожаловать{user.user && ", " + user.user.name}!
+					Добро пожаловать
+					{user.user && ", " + (user.user as Record<string, unknown>).name}!
 				</h1>
 				<form
 					id="search-form"

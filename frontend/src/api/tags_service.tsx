@@ -27,7 +27,7 @@ export default function useTagsService() {
 			} else {
 				return [];
 			}
-		} catch (error) {
+		} catch {
 			throw new Error("T_ERROR_LIST");
 		}
 	};

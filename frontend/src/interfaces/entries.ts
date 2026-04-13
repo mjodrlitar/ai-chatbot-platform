@@ -10,8 +10,16 @@ export interface IUser {
 	personas: IPersona[];
 	createDate: Date;
 }
+export interface IBotUser {
+	id: string;
+	username: string;
+	date_joined: string;
+	avatar: string;
+	description: string;
+}
+
 export interface IBot {
-	id?: number | Date | string;
+	id?: number | string;
 	name?: string;
 	chatname?: string;
 	description?: string;
@@ -19,19 +27,25 @@ export interface IBot {
 	first_message?: string;
 	scenario?: string;
 
-	avatar?: File | null;
+	avatar?: File | string | null;
 
 	is_public?: boolean | false;
 	hide_info?: boolean | false;
 
 	tags?: string[];
+
+	user?: IBotUser;
+	session_count?: number;
+	rate?: number;
+	created_at?: string;
+	updated_at?: string;
 }
 
 export interface IPersona {
 	id: Date | number;
 	name?: string;
 	description?: string;
-	avatar?: File | null;
+	avatar?: File | string | null;
 }
 
 export interface ISelectedBot extends IBot {

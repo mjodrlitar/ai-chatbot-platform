@@ -102,7 +102,7 @@ const MyPersonasPage = () => {
 										entity={persona}
 										fun={setSelectedPersona}
 										arg={persona}
-										key={persona.id}
+										key={String(persona.id)}
 									/>
 								</>
 							))}

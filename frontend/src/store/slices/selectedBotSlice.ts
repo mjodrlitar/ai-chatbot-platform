@@ -5,14 +5,14 @@ const initialState = {
 };
 
 export const selectedBotSlice = createSlice({
-	name: "chats",
+	name: "selectedBot",
 	initialState,
 	reducers: {
-		removeSelectedBot: ({ selectedBot }, { payload }) => {
-			selectedBot = null;
+		removeSelectedBot: (state) => {
+			state.selectedBot = null;
 		},
-		addSelectedBot: ({ selectedBot }, { payload }) => {
-			selectedBot = payload;
+		addSelectedBot: (state, { payload }) => {
+			state.selectedBot = payload;
 		},
 	},
 });

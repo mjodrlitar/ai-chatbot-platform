@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import apiClient from "./api_client";
-import axios from "axios";
 import { ACCESS_TOKEN, REFRESH_TOKEN } from "./consts";
 
 interface UserFields {
@@ -58,8 +57,8 @@ export default function useUserService() {
 				);
 				return null;
 			}
-		} catch (error: any) {
-			if (error.response?.status === 404) {
+		} catch (error: unknown) {
+			if ((error as { response?: { status?: number } })?.response?.status === 404) {
 				return null;
 			}
 			throw new Error("U_ERROR_READ");
@@ -102,7 +101,7 @@ export default function useUserService() {
 			localStorage.setItem("avatarUrl", res.data.avatar);
 
 			return res.data;
-		} catch (error) {
+		} catch {
 			throw new Error("U_ERROR_UPDATE");
 		}
 	}, []);
@@ -120,7 +119,7 @@ export default function useUserService() {
 			localStorage.removeItem("avatarUrl");
 
 			return res.status; // возвращает 204 ОК
-		} catch (error: any) {
+		} catch {
 			throw new Error("U_ERROR_DELETE");
 		}
 	}, []);

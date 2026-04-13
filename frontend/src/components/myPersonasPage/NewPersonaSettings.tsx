@@ -10,6 +10,12 @@ import { useDispatch } from "react-redux";
 import { openMessage } from "@/store/slices/messageSlice";
 import AvatarChange from "../AvatarChange";
 
+interface NewPersonaSettingsProps {
+	setSelectedPersona: React.Dispatch<React.SetStateAction<IPersona | null>>;
+	myPersonas: IPersona[] | null;
+	updatePersonasList: () => Promise<void>;
+}
+
 const newPersona: IPersona = {
 	id: 0,
 	name: "Новая персона",
@@ -19,8 +25,9 @@ const newPersona: IPersona = {
 
 const NewPersonaSettings = ({
 	setSelectedPersona,
+	myPersonas,
 	updatePersonasList,
-}: IPersona) => {
+}: NewPersonaSettingsProps) => {
 	const windowWidth = useWindow();
 	const [userDevice, setUserDevice] = useState(windowWidth);
 	const { createPersona } = usePersonaService();

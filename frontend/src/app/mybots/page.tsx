@@ -110,7 +110,7 @@ const MyBotsPage = () => {
 							myBots.map((bot) => (
 								<>
 									<Card
-										key={bot.id}
+										key={String(bot.id)}
 										entity={bot}
 										fun={setSelectedBot}
 										arg={bot}

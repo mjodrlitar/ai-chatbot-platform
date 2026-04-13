@@ -35,7 +35,7 @@ const BotPage = () => {
 	}
 
 	function redirectToAuthor() {
-		if (!user.user) {
+		if (!user.user || !bot?.user) {
 			dispatch(showAuth(true));
 			return;
 		}
@@ -52,7 +52,7 @@ const BotPage = () => {
 		(async function () {
 			try {
 				setIsLoading(true);
-				const response = await readBot(params.id);
+				const response = await readBot(params.id as string);
 
 				if (!response) {
 					throw new Error("Failed to get bot");
@@ -132,18 +132,20 @@ const BotPage = () => {
 										onClick={() => redirectToAuthor()}
 										className="underline hover:text-amber-600"
 									>
-										{bot.user.username}
+										{bot.user?.username}
 									</button>
 								</p>
 							</div>
 							<div>
-								<Image
-									src={bot.avatar}
-									alt="bot"
-									width={200}
-									height={200}
-									className="border-1 w-full border-amber-50 rounded-[10px]"
-								/>
+								{bot.avatar && typeof bot.avatar === 'string' && (
+									<Image
+										src={bot.avatar}
+										alt="bot"
+										width={200}
+										height={200}
+										className="border-1 w-full border-amber-50 rounded-[10px]"
+									/>
+								)}
 							</div>
 							<div>
 								{bot.public_description && (

@@ -30,9 +30,10 @@ const ProfilePage = () => {
 	const [isChange, setIsChange] = useState(false);
 
 	async function getUserData() {
-		if (!user.user?.id) return;
+		const userId = (user.user as Record<string, unknown> | null)?.id;
+		if (!user.user || !userId) return;
 		try {
-			const response = await readUser(user.user.id);
+			const response = await readUser(userId as string);
 
 			if (!response) {
 				throw new Error("Failed to get user data");
@@ -61,10 +62,16 @@ const ProfilePage = () => {
 		setUserDevice(window);
 	}, [window]);
 
-	async function handleUpdate(e: MouseEvent) {
+	async function handleUpdate(e: React.MouseEvent<HTMLButtonElement>) {
 		e.preventDefault();
+		if (!userInfo) return;
 		try {
-			const response = await updateUser(userInfo);
+			const response = await updateUser({
+				username: userInfo.name,
+				email: userInfo.email,
+				description: userInfo.description,
+				avatar: null,
+			});
 			console.log(response);
 
 			if (!response) {
@@ -124,7 +131,7 @@ const ProfilePage = () => {
 											/>
 										) : (
 											<Image
-												src={userInfo.avatar}
+												src={userInfo.image}
 												alt="avatar"
 												width={120}
 												height={120}
@@ -135,7 +142,7 @@ const ProfilePage = () => {
 									</div>
 									<div className="flex-1 space-y-3">
 										<h2 className="text-2xl font-bold text-white break-words bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-											{userInfo.username}
+											{userInfo.name}
 										</h2>
 										<p className="text-white/80 bg-gradient-to-r from-white/90 to-white/70 bg-clip-text text-transparent">
 											{userInfo.email}
@@ -143,7 +150,7 @@ const ProfilePage = () => {
 										<p className="text-white/60 text-sm">
 											Создан:{" "}
 											{new Date(
-												userInfo.date_joined
+												userInfo.createDate
 											).toLocaleDateString()}
 										</p>
 									</div>
@@ -211,11 +218,11 @@ const ProfilePage = () => {
 								</h3>
 								{isChange ? (
 									<textarea
-										value={userInfo.username}
+										value={userInfo.name}
 										onChange={(e) =>
 											setUserInfo({
 												...userInfo,
-												username: e.target.value,
+												name: e.target.value,
 											})
 										}
 										className={`w-full ${selectedTheme.options.elementBackground} backdrop-blur-sm text-white rounded-2xl p-4 focus:outline-none transition-all duration-500 min-h-[80px] resize-none border-2 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]`}
@@ -225,7 +232,7 @@ const ProfilePage = () => {
 										className={`${selectedTheme.options.elementBackground} backdrop-blur-sm rounded-2xl p-4 min-h-[80px] border-2 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]`}
 									>
 										<p className="text-white break-words bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
-											{userInfo.username}
+											{userInfo.name}
 										</p>
 									</div>
 								)}

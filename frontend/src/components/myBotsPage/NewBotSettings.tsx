@@ -1,4 +1,4 @@
-import { IBot, ISelectedBot } from "@/interfaces/entries";
+import { IBot } from "@/interfaces/entries";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { addIcon, closeIcon, uploadIcon } from "@/assets/images/images";
@@ -8,6 +8,14 @@ import { useWindow } from "@/hooks/window";
 import useBotService from "@/api/bot_service";
 import { openMessage } from "@/store/slices/messageSlice";
 import AvatarChange from "../AvatarChange";
+
+interface NewBotSettingsProps {
+	setSelectedBot: React.Dispatch<React.SetStateAction<IBot | null>>;
+	myBots: IBot[] | null;
+	setMyBots: React.Dispatch<React.SetStateAction<IBot[] | null>>;
+	updateBotsList: () => Promise<void>;
+}
+
 const newBot: IBot = {
 	name: "",
 	chatname: "",
@@ -19,7 +27,12 @@ const newBot: IBot = {
 	tags: [],
 };
 
-const NewBotSettings = ({ setSelectedBot, updateBotsList }: ISelectedBot) => {
+const NewBotSettings = ({
+	setSelectedBot,
+	myBots,
+	setMyBots,
+	updateBotsList,
+}: NewBotSettingsProps) => {
 	const windowWidth = useWindow();
 	const [userDevice, setUserDevice] = useState(windowWidth);
 	const { createBot } = useBotService();

@@ -31,7 +31,7 @@ export default function useMessageService() {
                 }
             );
             return res.data;
-        } catch (error: any) {
+        } catch {
             throw new Error("M_ERROR_SEND_MESSAGE");
         }
     };
@@ -47,7 +47,7 @@ export default function useMessageService() {
         try {
             const res = await apiClient.delete(`c/message/delete/${pk}`);
             return res.data; // 204
-        } catch (error: any) {
+        } catch {
             throw new Error("M_ERROR_DELETE")
         }
     };  
@@ -77,7 +77,7 @@ export default function useMessageService() {
                 "eval_count": 39
             }
             */
-        } catch (error: any) {
+        } catch {
             throw new Error("M_ERROR_UPDATE");
         }
     }

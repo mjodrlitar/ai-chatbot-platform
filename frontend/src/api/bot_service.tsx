@@ -1,5 +1,5 @@
 import apiClient from "./api_client";
-import { IBot } from "@/interfaces/interfaces";
+import { IBot } from "@/interfaces/entries";
 
 export default function useBotService() {
 	// Все взаимодействие с ботами.
@@ -51,7 +51,9 @@ export default function useBotService() {
 
 		formData.append("is_public", String(Boolean(fields.is_public)));
 		formData.append("hide_info", String(Boolean(fields.hide_info)));
-		formData.append("tags", fields.tags);
+		if (fields.tags !== undefined) {
+			formData.append("tags", Array.isArray(fields.tags) ? fields.tags.join(",") : fields.tags);
+		}
 
 		// для авы
 		if (fields.avatar !== undefined) {
@@ -68,7 +70,7 @@ export default function useBotService() {
 			console.log(res);
 
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_CREATE");
 		}
 	};
@@ -80,7 +82,7 @@ export default function useBotService() {
 				}
 			});
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_READ");
 		}
 	};
@@ -115,7 +117,7 @@ export default function useBotService() {
 		try {
 			const res = await apiClient.patch(`b/update/${pk}`, formData);
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_UPDATE");
 		}
 	};
@@ -124,7 +126,7 @@ export default function useBotService() {
 		try {
 			const res = await apiClient.delete(`b/delete/${pk}`);
 			return res.status; // должно вернуть 204
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_DELETE");
 		}
 	};
@@ -188,7 +190,7 @@ export default function useBotService() {
 			});
 
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_LIST");
 		}
 	};
@@ -199,7 +201,7 @@ export default function useBotService() {
 			const res = await apiClient.get("b/list/user");
 
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("B_ERROR_LIST_USER");
 		}
 	};

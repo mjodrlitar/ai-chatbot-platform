@@ -16,6 +16,7 @@ const Card = ({ entity, fun, arg }) => {
 			{/* Gradient overlay */}
 			<div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-transparent to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-10"></div>
 
+
 			{/* Avatar section with glassmorphism */}
 			<div className="relative h-[40%] bg-gradient-to-br from-gray-900 via-purple-900/30 to-black flex items-center justify-center overflow-hidden">
 				{/* Animated background blob */}

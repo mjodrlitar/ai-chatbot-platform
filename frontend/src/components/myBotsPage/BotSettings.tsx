@@ -1,4 +1,4 @@
-import { IBot, ISelectedBot } from "@/interfaces/entries";
+import { IBot } from "@/interfaces/entries";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
@@ -15,11 +15,17 @@ import { openMessage } from "@/store/slices/messageSlice";
 import DeleteConfirm from "../DeleteConfirm";
 import AvatarChange from "../AvatarChange";
 
+interface BotSettingsProps {
+	initialBot: IBot;
+	setSelectedBot: React.Dispatch<React.SetStateAction<IBot | null>>;
+	updateBotsList: () => Promise<void>;
+}
+
 const BotSettings = ({
 	initialBot,
 	setSelectedBot,
 	updateBotsList,
-}: ISelectedBot) => {
+}: BotSettingsProps) => {
 	const windowWidth = useWindow();
 	const [userDevice, setUserDevice] = useState(windowWidth);
 	const [isChange, setIsChange] = useState(false);

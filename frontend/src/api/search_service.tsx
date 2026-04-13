@@ -13,7 +13,7 @@ export default function useSearchService() {
 		method?: number,
 		tags?: string[]
 	) => {
-		let params = {};
+		const params: Record<string, string | number> = {};
 		if (query !== undefined) params.query = query;
 		if (page !== undefined) params.page = page;
 		if (pageSize !== undefined) params.page_size = pageSize;
@@ -21,14 +21,8 @@ export default function useSearchService() {
 		if (method !== undefined) params.method = method;
 
 		if (tags !== undefined) {
-			let tagsList = [];
-			for (let i = 0; i < tags.length; i++) {
-				tagsList.push(tags[i].name);
-			}
-
-			params.tags = tagsList.toString();
+			params.tags = tags.join(",");
 		}
-		console.log(params);
 
 		try {
 			const res = await apiClient.get(url, {
@@ -37,9 +31,8 @@ export default function useSearchService() {
 					Authorization: "",
 				},
 			});
-			console.log(params)
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("SEARCH_ERROR");
 		}
 	};

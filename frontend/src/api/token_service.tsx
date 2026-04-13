@@ -20,7 +20,7 @@ export const verifyToken = async (token: string): Promise<boolean> => {
 			token: token,
 		});
 		return res.status === 200;
-	} catch (error) {
+	} catch {
 		return false;
 	}
 };
@@ -39,7 +39,7 @@ export const refreshToken = async (): Promise<string | null> => {
 			return res.data.access;
 		}
 		return null;
-	} catch (error) {
+	} catch {
 		AuthClean();
 		return null;
 	}
@@ -79,7 +79,7 @@ export const logoutApi = async (): Promise<void> => {
 			AuthClean();
 			return;
 		}
-	} catch (error) {
+	} catch {
 		console.warn(`Serious error occured - but data cleaned`);
 		AuthClean();
 		return;

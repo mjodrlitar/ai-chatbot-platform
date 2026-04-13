@@ -1,10 +1,15 @@
 import useTagsService from "@/api/tags_service";
-import { IFindBot, ITag } from "@/interfaces/interfaces";
+import { ITag } from "@/interfaces/interfaces";
 import { openMessage } from "@/store/slices/messageSlice";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Dispatch, SetStateAction } from "react";
 import { useDispatch } from "react-redux";
 
-const Tags = ({ selectedTags, setSelectedTags }: IFindBot) => {
+interface TagsProps {
+	selectedTags: string[];
+	setSelectedTags: Dispatch<SetStateAction<string[]>>;
+}
+
+const Tags = ({ selectedTags, setSelectedTags }: TagsProps) => {
 	const { getPopularTags } = useTagsService();
 	const dispatch = useDispatch();
 	const [tagsList, setTags] = useState<ITag[]>([]);

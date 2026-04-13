@@ -1,5 +1,5 @@
 import apiClient from "./api_client";
-import { IPersona } from "@/interfaces/interfaces";
+import { IPersona } from "@/interfaces/entries";
 
 export default function usePersonaService() {
 	const createPersona = async (fields: IPersona) => {
@@ -23,7 +23,7 @@ export default function usePersonaService() {
 		try {
 			const res = await apiClient.post("p/create", formData);
 			return res.data;
-		} catch (error: any) {
+		} catch {
 			throw new Error("P_ERROR_CREATE");
 		}
 	};
@@ -32,8 +32,8 @@ export default function usePersonaService() {
 		try {
 			const res = await apiClient.get(`p/read/${pk}`);
 			return res.data;
-		} catch (error: any) {
-			if (error.response?.status === 404) {
+		} catch (error: unknown) {
+			if ((error as { response?: { status?: number } })?.response?.status === 404) {
 				throw new Error("NOT_FOUND");
 			}
 			throw new Error("P_ERROR_READ");
@@ -44,8 +44,8 @@ export default function usePersonaService() {
 		try {
 			const res = await apiClient.delete(`p/delete/${pk}`);
 			return res.status; // обычно 204
-		} catch (error: any) {
-			if (error.response?.status === 404) {
+		} catch (error: unknown) {
+			if ((error as { response?: { status?: number } })?.response?.status === 404) {
 				throw new Error("NOT_FOUND");
 			}
 			throw new Error("P_ERROR_DELETE");
@@ -69,8 +69,8 @@ export default function usePersonaService() {
 		try {
 			const res = await apiClient.patch(`p/update/${pk}`, formData);
 			return res.data;
-		} catch (error: any) {
-			if (error.response?.status === 404) {
+		} catch (error: unknown) {
+			if ((error as { response?: { status?: number } })?.response?.status === 404) {
 				throw new Error("NOT_FOUND");
 			}
 			throw new Error("P_ERROR_UPDATE");
@@ -98,8 +98,8 @@ export default function usePersonaService() {
 		try {
 			const res = await apiClient.get("p/list");
 			return res.data;
-		} catch (error: any) {
-			if (error.response?.status === 404) {
+		} catch (error: unknown) {
+			if ((error as { response?: { status?: number } })?.response?.status === 404) {
 				throw new Error("NOT_FOUND");
 			}
 			throw new Error("P_ERROR_LIST");
