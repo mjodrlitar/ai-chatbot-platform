@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+html {
+	user-select: none;
+	-webkit-user-drag: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+}
+
+button:hover {
+	cursor: pointer;
+}
