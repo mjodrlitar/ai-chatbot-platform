@@ -1,8 +1,8 @@
 import axios from "axios";
 import { ACCESS_TOKEN, REFRESH_TOKEN, env_api } from "./consts";
+// === MOCK: для возврата к серверу — раскомментируй код ниже и удали мок-блок ===
 
 function AuthClean() {
-	// в будущем нужно будет вывести из локального в более защищенное
 	localStorage.removeItem(ACCESS_TOKEN);
 	localStorage.removeItem(REFRESH_TOKEN);
 	localStorage.removeItem("username");
@@ -10,30 +10,33 @@ function AuthClean() {
 	localStorage.removeItem("avatarUrl");
 }
 
-
-// здесь содержатся куча проверок токенов
-// в основном, автоматическая проверка используется всегда
-// однако
 export const verifyToken = async (token: string): Promise<boolean> => {
+	/* ======================== MOCK ======================== */
+	return true;
+	/* ======================== MOCK END ======================== */
+
+	/*
 	try {
-		const res = await axios.post(`${env_api}a/api-token/`, {
-			token: token,
-		});
+		const res = await axios.post(`${env_api}a/api-token/`, { token });
 		return res.status === 200;
 	} catch {
 		return false;
 	}
+	*/
 };
 
 export const refreshToken = async (): Promise<string | null> => {
+	/* ======================== MOCK ======================== */
+	return "mock-access-token";
+	/* ======================== MOCK END ======================== */
+
+	/*
 	try {
 		const refreshTokenValue = localStorage.getItem(REFRESH_TOKEN);
 		if (!refreshTokenValue) return null;
-
 		const res = await axios.post(`${env_api}a/api-token/refresh`, {
 			refresh: refreshTokenValue,
 		});
-
 		if (res.status === 200) {
 			localStorage.setItem(ACCESS_TOKEN, res.data.access);
 			return res.data.access;
@@ -43,39 +46,50 @@ export const refreshToken = async (): Promise<string | null> => {
 		AuthClean();
 		return null;
 	}
+	*/
 };
 
 export const getValidAccessToken = async (): Promise<string | null> => {
+	/* ======================== MOCK ======================== */
+	return "mock-access-token";
+	/* ======================== MOCK END ======================== */
+
+	/*
 	const accessToken = localStorage.getItem(ACCESS_TOKEN);
-
 	if (!accessToken) return null;
-
 	const isValid = await verifyToken(accessToken);
-
-	if (isValid) {
-		return accessToken;
-	}
-
+	if (isValid) return accessToken;
 	return await refreshToken();
+	*/
 };
 
 export const isAuthenticated = async (): Promise<boolean> => {
+	/* ======================== MOCK ======================== */
+	return true;
+	/* ======================== MOCK END ======================== */
+
+	/*
 	const token = await getValidAccessToken();
 	return token !== null;
+	*/
 };
 
 export const logoutApi = async (): Promise<void> => {
-	const res = await axios.post(`${env_api}a/api-token/logout`, {
-		refresh: localStorage.getItem(REFRESH_TOKEN),
-	});
+	/* ======================== MOCK ======================== */
+	AuthClean();
+	return;
+	/* ======================== MOCK END ======================== */
+
+	/*
 	try {
+		const res = await axios.post(`${env_api}a/api-token/logout`, {
+			refresh: localStorage.getItem(REFRESH_TOKEN),
+		});
 		if (res.status === 205) {
 			console.log("Completed");
 			AuthClean();
 		} else {
-			console.warn(
-				`Something went wrong with server: ${res.status} - but data cleaned`
-			);
+			console.warn(`Something went wrong with server: ${res.status} - but data cleaned`);
 			AuthClean();
 			return;
 		}
@@ -84,4 +98,5 @@ export const logoutApi = async (): Promise<void> => {
 		AuthClean();
 		return;
 	}
+	*/
 };

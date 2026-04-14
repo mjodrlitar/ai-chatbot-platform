@@ -27,7 +27,7 @@ export default function Home() {
 	const { user } = useSelector((state: RootState) => state);
 	const router = useRouter();
 	const [isLoading, setIsLoading] = useState(false);
-	const [next, setNext] = useState("b/search");
+	const [next, setNext] = useState<string | null>("b/search");
 	const [bots, setBots] = useState<IBot[]>([]);
 	const [reverse, setReverse] = useState(1);
 	const [searchInput, setSearchInput] = useState("");

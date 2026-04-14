@@ -17,6 +17,7 @@ import errorIcon from "./error-icon.svg";
 import deleteIcon from "./delete-icon.svg";
 import okIcon from "./ok-icon.svg";
 import copyIcon from "./copy-icon.svg";
+import chatIcon from "./chat-icon.svg"
 
 const ExitIcon = () => {
 	return (
@@ -246,4 +247,5 @@ export {
 	sendIcon,
 	clockIcon,
 	errorIcon,
+	chatIcon
 };

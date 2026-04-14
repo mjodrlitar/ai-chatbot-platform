@@ -1,4 +1,6 @@
-import { IBot, IUser } from "@/interfaces/entries";
+import { IBot, IPersona, IUser } from "@/interfaces/entries";
+
+// ==================== USER ====================
 
 export const mockUser: IUser = {
 	id: 1,
@@ -11,15 +13,17 @@ export const mockUser: IUser = {
 	createDate: new Date("2024-01-15T10:30:00+03:00")
 };
 
+// ==================== BOTS ====================
+
 export const mockBots: IBot[] = [
 	{
 		id: "bot-1",
 		name: "Cyber Assistant",
 		chatname: "Cyber Assistant",
-		description: "Кибер-помощник для решения технических задач",
-		public_description: "Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами",
-		first_message: "Привет! Я Cyber Assistant. Чем могу помочь?",
-		scenario: "Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово",
+		description: "Кибер-помощник для решения технических задач Кибер-помощник для решения технических задач Кибер-помощник для решения технических задач Кибер-помощник для решения технических задач Кибер-помощник для решения технических задач Кибер-помощник для решения технических задач",
+		public_description: "Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами Продвинутый ИИ-ассистент, помогающий с программированием и техническими вопросами",
+		first_message: "Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь?, Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь? Привет! Я Cyber Assistant. Чем могу помочь?",
+		scenario: "Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово, Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово Пользователь обращается с технической проблемой, ассистент помогает решить её пошагово ",
 		avatar: "https://via.placeholder.com/200/7c3aed/ffffff?text=CA",
 		is_public: true,
 		hide_info: false,
@@ -160,4 +164,313 @@ export const mockBots: IBot[] = [
 
 export function getMockBotById(id: string): IBot | undefined {
 	return mockBots.find(bot => bot.id === id);
+}
+
+// ==================== PERSONAS ====================
+
+export const mockPersonas: IPersona[] = [
+	{
+		id: 1,
+		name: "Исследователь",
+		description: "Любопытный путешественник, задающий вопросы обо всём на свете",
+		avatar: "https://via.placeholder.com/200/3b82f6/ffffff?text=И"
+	},
+	{
+		id: 2,
+		name: "Критик",
+		description: "Аналитический ум, который разбирает всё по косточкам",
+		avatar: "https://via.placeholder.com/200/ef4444/ffffff?text=К"
+	},
+	{
+		id: 3,
+		name: "Творец",
+		description: "Креативная личность, ищущая вдохновение и новые идеи",
+		avatar: "https://via.placeholder.com/200/a855f7/ffffff?text=Т"
+	}
+];
+
+export function getMockPersonaById(id: string): IPersona | undefined {
+	return mockPersonas.find(p => p.id.toString() === id);
+}
+
+// ==================== CHATS / SESSIONS ====================
+
+export interface IMockChat {
+	id: string;
+	user_id: string;
+	last_message: string;
+	chatbot: {
+		id: string;
+		name: string;
+		chatname: string;
+		avatar: string;
+		public_description: string;
+		description: string;
+		scenario: string;
+		first_message: string;
+		created_at: string;
+		updated_at: string;
+		rate: number;
+		hide_info: boolean;
+		is_public: boolean;
+		tags: string[];
+		user: {
+			id: string;
+			username: string;
+			date_joined: string;
+			avatar: string;
+			description: string;
+		};
+	};
+	persona: {
+		id: string;
+		name: string;
+		avatar: string;
+		description: string;
+	};
+	tokens: number;
+	temperature: number;
+	created_at: string;
+	updated_at: string;
+}
+
+export const mockChats: IMockChat[] = [
+	{
+		id: "chat-1",
+		user_id: "user-1",
+		last_message: "Отлично! Давай разберёмся с этим алгоритмом. Для начала определим входные данные...",
+		chatbot: {
+			id: "bot-1",
+			name: "Cyber Assistant",
+			chatname: "Cyber",
+			avatar: "https://via.placeholder.com/50/7c3aed/ffffff?text=CA",
+			public_description: "Продвинутый ИИ-ассистент",
+			description: "Кибер-помощник для решения технических задач",
+			scenario: "Помощь с программированием",
+			first_message: "Привет! Я Cyber Assistant. Чем могу помочь?",
+			created_at: "2024-06-10T14:20:00+03:00",
+			updated_at: "2024-12-01T09:15:00+03:00",
+			rate: 4.8,
+			hide_info: false,
+			is_public: true,
+			tags: ["технологии", "помощь"],
+			user: {
+				id: "user-1",
+				username: "tech_master",
+				date_joined: "2024-01-15T10:30:00+03:00",
+				avatar: "https://via.placeholder.com/50/3b82f6/ffffff?text=TM",
+				description: "Разработчик ПО"
+			}
+		},
+		persona: {
+			id: "persona-1",
+			name: "Исследователь",
+			avatar: "https://via.placeholder.com/50/3b82f6/ffffff?text=И",
+			description: "Любопытный путешественник"
+		},
+		tokens: 1000,
+		temperature: 0.7,
+		created_at: "2024-11-01T10:00:00+03:00",
+		updated_at: "2024-12-03T15:30:00+03:00"
+	},
+	{
+		id: "chat-2",
+		user_id: "user-1",
+		last_message: "И вот в этот момент дракон открыл глаза... Что ты сделаешь дальше?",
+		chatbot: {
+			id: "bot-2",
+			name: "Fantasy Storyteller",
+			chatname: "Storyteller",
+			avatar: "https://via.placeholder.com/50/ec4899/ffffff?text=FS",
+			public_description: "Мастер фэнтезийных историй",
+			description: "Создаёт захватывающие фэнтезийные истории",
+			scenario: "Интерактивная история",
+			first_message: "Добро пожаловать в мир магии!",
+			created_at: "2024-08-05T11:00:00+03:00",
+			updated_at: "2024-11-28T18:30:00+03:00",
+			rate: 4.5,
+			hide_info: false,
+			is_public: true,
+			tags: ["фэнтези", "истории"],
+			user: {
+				id: "user-2",
+				username: "story_weaver",
+				date_joined: "2024-03-22T16:45:00+03:00",
+				avatar: "https://via.placeholder.com/50/ec4899/ffffff?text=SW",
+				description: "Писатель и геймдизайнер"
+			}
+		},
+		persona: {
+			id: "persona-3",
+			name: "Творец",
+			avatar: "https://via.placeholder.com/50/a855f7/ffffff?text=Т",
+			description: "Креативная личность"
+		},
+		tokens: 2500,
+		temperature: 0.9,
+		created_at: "2024-11-15T14:00:00+03:00",
+		updated_at: "2024-12-02T20:45:00+03:00"
+	},
+	{
+		id: "chat-3",
+		user_id: "user-1",
+		last_message: "Сегодня сделаем 3 подхода по 12 повторений. Разминка обязательна!",
+		chatbot: {
+			id: "bot-3",
+			name: "Fitness Coach",
+			chatname: "Coach",
+			avatar: "https://via.placeholder.com/50/10b981/ffffff?text=FC",
+			public_description: "Персональный фитнес-тренер",
+			description: "Составляет программы тренировок и питания",
+			scenario: "Персональная тренировка",
+			first_message: "Привет! Я твой фитнес-тренер.",
+			created_at: "2024-04-20T07:30:00+03:00",
+			updated_at: "2024-12-02T06:00:00+03:00",
+			rate: 4.9,
+			hide_info: false,
+			is_public: true,
+			tags: ["фитнес", "здоровье"],
+			user: {
+				id: "user-3",
+				username: "fit_pro",
+				date_joined: "2024-02-10T08:00:00+03:00",
+				avatar: "https://via.placeholder.com/50/10b981/ffffff?text=FP",
+				description: "Сертифицированный тренер"
+			}
+		},
+		persona: {
+			id: "persona-2",
+			name: "Критик",
+			avatar: "https://via.placeholder.com/50/ef4444/ffffff?text=К",
+			description: "Аналитический ум"
+		},
+		tokens: 800,
+		temperature: 0.5,
+		created_at: "2024-11-20T08:00:00+03:00",
+		updated_at: "2024-12-03T09:00:00+03:00"
+	}
+];
+
+export function getMockChatById(id: string): IMockChat | undefined {
+	return mockChats.find(c => c.id === id);
+}
+
+export function getMockChatsByBotId(botId: string): IMockChat[] {
+	return mockChats.filter(c => c.chatbot.id === botId);
+}
+
+// ==================== MESSAGES ====================
+
+export interface IMockMessage {
+	id: number;
+	session: string;
+	role: "assistant" | "user";
+	name: string;
+	avatar: string;
+	content: string;
+	timestamp: Date;
+	eval_count: number;
+}
+
+export const mockMessages: Record<string, IMockMessage[]> = {
+	"chat-1": [
+		{
+			id: 1,
+			session: "chat-1",
+			role: "assistant",
+			name: "Cyber Assistant",
+			avatar: "https://via.placeholder.com/50/7c3aed/ffffff?text=CA",
+			content: "Привет! Я Cyber Assistant. Чем могу помочь?",
+			timestamp: new Date("2024-11-01T10:00:00+03:00"),
+			eval_count: 0
+		},
+		{
+			id: 2,
+			session: "chat-1",
+			role: "user",
+			name: "Исследователь",
+			avatar: "https://via.placeholder.com/50/3b82f6/ffffff?text=И",
+			content: "Можешь объяснить, как работает бинарный поиск?",
+			timestamp: new Date("2024-11-01T10:01:00+03:00"),
+			eval_count: 15
+		},
+		{
+			id: 3,
+			session: "chat-1",
+			role: "assistant",
+			name: "Cyber Assistant",
+			avatar: "https://via.placeholder.com/50/7c3aed/ffffff?text=CA",
+			content: "Отлично! Давай разберёмся с этим алгоритмом. Для начала определим входные данные...\n\nБинарный поиск работает на отсортированном массиве. Алгоритм:\n1. Берём средний элемент\n2. Сравниваем с искомым\n3. Если равен — нашли!\n4. Если искомый меньше — ищем в левой половине\n5. Если больше — в правой\n\nИ так повторяем, пока не найдём или массив не станет пустым. Сложность: O(log n).",
+			timestamp: new Date("2024-11-01T10:01:05+03:00"),
+			eval_count: 120
+		}
+	],
+	"chat-2": [
+		{
+			id: 4,
+			session: "chat-2",
+			role: "assistant",
+			name: "Fantasy Storyteller",
+			avatar: "https://via.placeholder.com/50/ec4899/ffffff?text=FS",
+			content: "Добро пожаловать в мир магии и приключений! Готовы начать свою историю?",
+			timestamp: new Date("2024-11-15T14:00:00+03:00"),
+			eval_count: 0
+		},
+		{
+			id: 5,
+			session: "chat-2",
+			role: "user",
+			name: "Творец",
+			avatar: "https://via.placeholder.com/50/a855f7/ffffff?text=Т",
+			content: "Да! Хочу приключение в тёмном лесу с драконом!",
+			timestamp: new Date("2024-11-15T14:01:00+03:00"),
+			eval_count: 10
+		},
+		{
+			id: 6,
+			session: "chat-2",
+			role: "assistant",
+			name: "Fantasy Storyteller",
+			avatar: "https://via.placeholder.com/50/ec4899/ffffff?text=FS",
+			content: "Ты входишь в тёмный лес. Деревья смыкаются над тобой, как гигантские стражи. Свет едва пробивается сквозь листву...\n\nВнезапно ты слышишь низкий рокот из глубины пещеры перед тобой. Золотые глаза блестят во тьме. Древний дракон пробуждается.\n\nИ вот в этот момент дракон открыл глаза... Что ты сделаешь дальше?",
+			timestamp: new Date("2024-11-15T14:01:05+03:00"),
+			eval_count: 200
+		}
+	],
+	"chat-3": [
+		{
+			id: 7,
+			session: "chat-3",
+			role: "assistant",
+			name: "Fitness Coach",
+			avatar: "https://via.placeholder.com/50/10b981/ffffff?text=FC",
+			content: "Привет! Я твой фитнес-тренер. Расскажи о своих целях!",
+			timestamp: new Date("2024-11-20T08:00:00+03:00"),
+			eval_count: 0
+		},
+		{
+			id: 8,
+			session: "chat-3",
+			role: "user",
+			name: "Критик",
+			avatar: "https://via.placeholder.com/50/ef4444/ffffff?text=К",
+			content: "Хочу набрать мышечную массу. Что посоветуешь?",
+			timestamp: new Date("2024-11-20T08:02:00+03:00"),
+			eval_count: 8
+		},
+		{
+			id: 9,
+			session: "chat-3",
+			role: "assistant",
+			name: "Fitness Coach",
+			avatar: "https://via.placeholder.com/50/10b981/ffffff?text=FC",
+			content: "Сегодня сделаем 3 подхода по 12 повторений. Разминка обязательна!\n\nПрограмма на массу:\n- Жим лёжа: 3x12\n- Приседания: 3x12\n- Тяга штанги: 3x12\n- Жим плечами: 3x10\n\nНе забудь про белок: минимум 1.6г на кг веса тела. Удачи! 💪",
+			timestamp: new Date("2024-11-20T08:02:10+03:00"),
+			eval_count: 150
+		}
+	]
+};
+
+export function getMockMessagesBySessionId(sessionId: string): IMockMessage[] {
+	return mockMessages[sessionId] || [];
 }

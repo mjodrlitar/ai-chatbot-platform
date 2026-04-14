@@ -100,13 +100,13 @@ const Message = ({
 			exit={{ opacity: 0, y: 100 }}
 			transition={{ duration: 0.4, type: "spring" }}
 			key={message.id}
-			className={`flex ${
-				message.role !== "user" ? "justify-start" : "justify-end mb-15"
+			className={`flex mb-15 ${
+				message.role !== "user" ? "justify-start" : "justify-end"
 			}`}
 		>
 			<div
 				className={`relative ${
-					userDevice === "mobile" ? "w-[90%]" : "w-[45%]"
+					userDevice === "mobile" ? "w-[90%]" : "w-[60%]"
 				} break-words px-4 py-3 rounded-2xl ${
 					message.role !== "user"
 						? "bg-white/10 text-white"

@@ -69,7 +69,7 @@ const MyBotsPage = () => {
 
 	return (
 		<div className={`text-white/80 p-10 min-h-screen font-sans`}>
-			<div className="max-w-7xl flex flex-col gap-10">
+			<div className="w-full flex flex-col gap-10">
 				<div className="flex justify-between items-center mb-8">
 					<h1 className="text-3xl font-bold text-white/60 bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
 						Мои боты
@@ -79,7 +79,7 @@ const MyBotsPage = () => {
 				{isLoading ? (
 					<Loading />
 				) : (
-					<div className="grid grid-cols-1 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 gap-6">
+					<div className="flex gap-5 flex-wrap w-full">
 						<motion.button
 							className={`${selectedTheme.options.middleground} backdrop-blur-sm rounded-3xl p-6 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-500 border-2 border-white/30 hover:border-4 hover:border-white group custom-border-card min-h-[300px] flex flex-col items-center justify-center gap-4`}
 							whileHover={{ scale: 1.02 }}
