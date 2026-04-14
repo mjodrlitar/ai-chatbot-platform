@@ -10,6 +10,7 @@ import {
 import Card from "@/components/Card";
 import Loading from "@/components/Loading";
 import Tags from "@/components/mainPage/Tags";
+import { mockBots } from "@/data/mock-bots";
 import { useWindow } from "@/hooks/window";
 import { IBot } from "@/interfaces/entries";
 import { RootState } from "@/store/store";

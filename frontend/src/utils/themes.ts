@@ -20,8 +20,8 @@ export const themes = {
 			name: "Red",
 			src: redThemeIcon,
 			options: {
-				background: "bg-gradient-to-r from-[#b01633] to-[#7a0a1a]",
-				middleground: "bg-gradient-to-r from-[#7b0210] to-[#7a0a1a]",
+				background: "bg-[#211928]",
+				middleground: "bg-gradient-to-r from-[#77080E] to-[#560211]",
 				text: "text-white",
 				border: "border-white",
 				elementBackground:

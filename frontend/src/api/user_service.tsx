@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import apiClient from "./api_client";
 import { ACCESS_TOKEN, REFRESH_TOKEN } from "./consts";
+import { mockUser } from "@/data/mock-bots";
 
 interface UserFields {
 	username?: string;
@@ -47,6 +48,8 @@ export default function useUserService() {
 	// в bot_service.tsx
 	const readUser = useCallback(async (id: string) => {
 		try {
+			return mockUser
+
 			const res = await apiClient.get(`u/read/${id}`);
 
 			if (res.status === 200 && res.data?.user) {

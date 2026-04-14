@@ -114,7 +114,7 @@ const NewPersonaSettings = ({
 							<div className="lg:col-span-1 space-y-6">
 								{/* Avatar Section */}
 								<div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-									<h3 className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-4 flex items-center gap-2">
+									<h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-4 flex items-center gap-2">
 										{/* <ImageIcon className="w-4 h-4" /> */}
 										Аватар
 									</h3>
@@ -137,7 +137,7 @@ const NewPersonaSettings = ({
 									</button> */}
 									<button
 										onClick={(e) => savePersona(e)}
-										className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+										className="w-full bg-white hover:bg-black text-black hover:text-white py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
 									>
 										{/* <Save className="w-5 h-5" /> */}
 										Сохранить
@@ -155,7 +155,7 @@ const NewPersonaSettings = ({
 							>
 								{/* Name Field */}
 								<div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
-									<label className="block text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3">
+									<label className="block text-sm font-semibold text-white uppercase tracking-wide mb-3">
 										Имя
 									</label>
 									<input
@@ -174,7 +174,7 @@ const NewPersonaSettings = ({
 
 								{/* Description Field */}
 								<div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
-									<label className="block text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
+									<label className="block text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
 										{/* <Globe className="w-4 h-4" /> */}
 										Описание
 									</label>

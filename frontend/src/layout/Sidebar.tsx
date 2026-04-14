@@ -139,6 +139,14 @@ const Sidebar = () => {
 
 					<div className={`flex flex-col p-1 pt-5 space-y-1`}>
 						<button
+							onClick={(e) => redirect(e, "/chats")}
+							className={`w-full group relative hover:text-black duration-350 ease-in-out flex items-center text-white transition p-3 space-x-2 rounded-xs`}
+						>
+							<ChatIcon />
+							<p className={`whitespace-nowrap z-1`}>Чаты</p>
+							<div className="absolute z-0 rounded-r-[10px] inset-0 w-0 bg-white transition-all duration-350 ease-in-out group-hover:w-full" />
+						</button>
+						<button
 							onClick={(e) => redirect(e, "/mybots")}
 							className={`w-full group relative hover:text-black duration-350 ease-in-out flex items-center text-white transition p-3 space-x-2 rounded-xs`}
 						>
@@ -156,14 +164,6 @@ const Sidebar = () => {
 							<p className={`whitespace-nowrap z-1`}>
 								Редактор персон
 							</p>
-							<div className="absolute z-0 rounded-r-[10px] inset-0 w-0 bg-white transition-all duration-350 ease-in-out group-hover:w-full" />
-						</button>
-						<button
-							onClick={(e) => redirect(e, "/chats")}
-							className={`w-full group relative hover:text-black duration-350 ease-in-out flex items-center text-white transition p-3 space-x-2 rounded-xs`}
-						>
-							<ChatIcon />
-							<p className={`whitespace-nowrap z-1`}>Чаты</p>
 							<div className="absolute z-0 rounded-r-[10px] inset-0 w-0 bg-white transition-all duration-350 ease-in-out group-hover:w-full" />
 						</button>
 					</div>
@@ -220,7 +220,7 @@ const Sidebar = () => {
 					</button>
 					<ThemesList isOpen={openThemes} setOpen={setOpenThemes} />
 					<button
-						onClick={(e) => redirect(e, "/profile")}
+						onClick={(e) => redirect(e, "/help")}
 						className={`w-full group relative hover:text-black duration-350 ease-in-out flex items-center text-white transition p-3 space-x-2 rounded-xs`}
 					>
 						<QuestionIcon />

@@ -3,6 +3,7 @@ import useUserService from "@/api/user_service";
 import { questionIcon, uploadIcon } from "@/assets/images/images";
 import AvatarChange from "@/components/AvatarChange";
 import DeleteConfirm from "@/components/DeleteConfirm";
+import { mockUser } from "@/data/mock-bots";
 import { useWindow } from "@/hooks/window";
 import { IUser } from "@/interfaces/entries";
 import { openMessage } from "@/store/slices/messageSlice";
@@ -43,6 +44,8 @@ const ProfilePage = () => {
 		} catch (error) {
 			console.log(error);
 			dispatch(openMessage("Произошла ошибка при получении данных"));
+		} finally {
+			setUserInfo(mockUser)
 		}
 	}
 
