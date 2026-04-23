@@ -1,19 +1,17 @@
 package models
 
 import (
+	"time"
+
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type Chatbot struct {
-	gorm.Model
-	ID                uuid.UUID `gorm:"primaryKey; index; type:uuid"`
+	ID                uuid.UUID `gorm:"primaryKey;index;type:uuid;default:uuid_generate_v4()"`
 	Name              string    `gorm:"not null;"`
 	PublicDescription string
-	UserID            uuid.UUID
-	User              User `gorm:"foreignKey:UserID"`
 	AvatarURL         string
-	Tags              []Tag  `gorm:"foreignKey:ID"`
+	Tags              []Tag  `gorm:"many2many:chatbot_tags;"`
 	IsPublic          bool   `gorm:"not null"`
 	IsHiddenInfo      bool   `gorm:"not null"`
 	LocalName         string `gorm:"not null"`
@@ -22,4 +20,8 @@ type Chatbot struct {
 	Scenario          string
 	MessageFormat     string
 	SessionCount      uint32
+	UserID            uuid.UUID `gorm:"type:uuid;not null;index"`
+	User              User      `gorm:"foreignKey:UserID;references:ID"`
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 }

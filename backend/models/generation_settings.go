@@ -1,15 +1,18 @@
 package models
 
 import (
+	"time"
+
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type GenerationSettings struct {
-	gorm.Model
-	TokenMaximum uint32  `gorm:"not null"`
-	Temperature  float32 `gorm:"not null"`
-	ContextSize  uint32  `gorm:"not null"`
-	UserID       uuid.UUID
-	User         User `gorm:"foreignKey:UserID"`
+	ID           uuid.UUID `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()" json:"id"`
+	TokenMaximum uint32    `gorm:"not null" json:"tokenMaximum"`
+	Temperature  float32   `gorm:"not null" json:"temperature"`
+	ContextSize  uint32    `gorm:"not null" json:"contextSize"`
+	UserID       uuid.UUID `gorm:"type:uuid;not null;index" json:"userId"`
+	User         User      `gorm:"foreignKey:UserID;references:ID" json:"user"`
+	CreatedAt    time.Time `json:"createdAt"`
+	UpdatedAt    time.Time `json:"updatedAt"`
 }

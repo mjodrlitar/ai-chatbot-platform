@@ -21,17 +21,7 @@ func main() {
 	// DEBUG
 	godotenv.Load(".env.example")
 
-	db, err := db.Connection()
-	if err != nil {
-		slog.Error(fmt.Sprint(err.Error()))
-		os.Exit(1)
-	}
-
-	// to make db proper closure afterwards
-	postgres, err := db.DB()
-	if err != nil {
-		slog.Error(err.Error())
-	}
+	DB := db.Init()
 
 	server := &http.Server{
 		Addr:        string(os.Getenv("SERVER_ADDR")),
@@ -71,7 +61,7 @@ func main() {
 	generalCtx, stopServer := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopServer()
 
-	postgres.Close()
+	DB.Close()
 	if err := server.Shutdown(generalCtx); err != nil {
 		slog.Error(fmt.Sprintf("Error gracufully shutting down an HTTP server: %s", err.Error()))
 		os.Exit(1)
