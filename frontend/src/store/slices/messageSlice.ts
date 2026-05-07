@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-	isOpen: true,
+	isOpen: false,
 	text: null,
 };
 
@@ -10,6 +10,7 @@ export const messageSlice = createSlice({
 	initialState,
 	reducers: {
 		openMessage: (state, { payload }) => {
+			console.log(payload)
 			state.isOpen = true;
 			state.text = payload;
 		},

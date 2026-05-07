@@ -16,7 +16,7 @@ export const themes = {
 				focusBorder: "focus:border-violet-500",
 			},
 		},
-		green: {
+		red: {
 			name: "Red",
 			src: redThemeIcon,
 			options: {

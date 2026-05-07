@@ -126,7 +126,7 @@ export default function useBotService() {
 
 	const listBot = async (next: string, method: number = 1, sort_by: number = 1) => {
 		/* ======================== MOCK ======================== */
-		let filtered = [...mockBots];
+		const filtered = [...mockBots];
 		if (sort_by === 1) filtered.sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0));
 		if (method === 0) filtered.reverse();
 		return { count: filtered.length, next: null, previous: null, results: filtered };

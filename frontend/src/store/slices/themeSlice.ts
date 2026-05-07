@@ -1,14 +1,13 @@
 import { themes } from "@/utils/themes";
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = themes.themes.violet;
+const initialState = themes.themes.red;
 
 export const themeSlice = createSlice({
 	name: "theme",
 	initialState,
 	reducers: {
 		setTheme: (state, { payload }) => {
-			console.log(payload);
 
 			state.name = payload.name;
 			state.options = payload.options;

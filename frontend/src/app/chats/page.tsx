@@ -1,6 +1,5 @@
 "use client";
 import useSessionService from "@/api/session_service";
-import { questionIcon } from "@/assets/images/images";
 import Loading from "@/components/Loading";
 import { initChats } from "@/store/slices/chatsSlice";
 import { RootState } from "@/store/store";
@@ -69,7 +68,7 @@ const ChatInterface: React.FC = () => {
 				setIsLoading(false);
 			}
 		})();
-	}, []);
+	}, [dispatch, readSessions]);
 
 	const redirect = async (e: React.MouseEvent, chat: IChatSession) => {
 		e.preventDefault();

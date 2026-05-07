@@ -10,7 +10,6 @@ import { useParams, useRouter } from "next/navigation";
 import CreateSession from "@/components/botPage/CreateSession";
 import { showAuth } from "@/store/slices/userSlice";
 import Image from "next/image";
-import { LeftIcon, RightIcon } from "@/assets/images/images";
 
 const BotPage = () => {
     const windowWidth = useWindow();
@@ -65,7 +64,7 @@ const BotPage = () => {
                 setIsLoading(false);
             }
         })();
-    }, []);
+    }, [params.id, readBot]);
 
     useEffect(() => {
         setUserDevice(windowWidth);
@@ -87,14 +86,14 @@ const BotPage = () => {
                         }`}
                     >
                         <button
-                            className={`hover:bg-white relative group cursor-pointer hover:text-black mb-10 rounded-[10px] border-1 px-5 py-3 ${selectedTheme.options.border}`}
+                            className={`hover:bg-white relative group cursor-pointer hover:text-black mb-10 rounded-[10px] border px-5 py-3 ${selectedTheme.options.border}`}
                             onClick={() => router.back()}
                         >
                             <p>Назад</p>
                         </button>
 
                         <button
-                            className={`relative group cursor-pointer hover:bg-white hover:text-black mb-10 rounded-[10px] border-1 px-5 py-3 ${selectedTheme.options.border}`}
+                            className={`relative group cursor-pointer hover:bg-white hover:text-black mb-10 rounded-[10px] border px-5 py-3 ${selectedTheme.options.border}`}
                             onClick={() => checkAuth()}
                         >
                             <p>Чат</p>

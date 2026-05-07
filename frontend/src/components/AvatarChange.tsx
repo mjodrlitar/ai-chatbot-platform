@@ -1,12 +1,12 @@
 import { uploadIcon } from "@/assets/images/images";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { openMessage } from "@/store/slices/messageSlice";
 import { useDispatch } from "react-redux";
 
 const AvatarChange = ({ Info, setInfo }) => {
 	const avatarRef = React.useRef<HTMLInputElement>(null);
-	const [avatar, setAvatar] = useState<string | null>(null);
+	const [avatar, setAvatar] = useState<string>(Info.avatar);
 	const dispatch = useDispatch();
 
 	function avatarChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -46,7 +46,7 @@ const AvatarChange = ({ Info, setInfo }) => {
 				/>
 			</label>
 			<Image
-				src={Info.avatar}
+				src={avatar}
 				alt="avatar"
 				width={120}
 				height={120}

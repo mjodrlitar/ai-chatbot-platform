@@ -1,9 +1,9 @@
 "use client";
-import React from "react";
+import React, { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { store } from "./store";
 
-const RootProvider = ({ children }: { children: React.ReactNode }) => {
+const RootProvider = ({ children }: { children: ReactNode }) => {
 	return <Provider store={store}>{children}</Provider>;
 };
 
