@@ -30,7 +30,7 @@ export default function Home() {
     const [bots, setBots] = useState<IBot[]>([]);
     const [reverse, setReverse] = useState(1);
     const [searchInput, setSearchInput] = useState("");
-
+    console.log("render")
     async function getBots() {
         try {
             if (!next) {
@@ -62,7 +62,7 @@ export default function Home() {
         setNext("b/search");
         setBots([]);
         getBots();
-    }, [selectedCategory, selectedTags, reverse]);
+    }, []);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -84,7 +84,7 @@ export default function Home() {
     const observer = useRef<IntersectionObserver | null>(null);
 
     useEffect(() => {
-        if (!scroll.current) return;
+        if (!scroll.current || !bots.length) return;
 
         if (observer.current) {
             observer.current.disconnect();
@@ -92,7 +92,7 @@ export default function Home() {
 
         if (next) {
             observer.current = new IntersectionObserver((entries) => {
-                if (entries[0].isIntersecting) {
+                if (entries[0].isIntersecting && !isLoading) {
                     getBots();
                 }
             });

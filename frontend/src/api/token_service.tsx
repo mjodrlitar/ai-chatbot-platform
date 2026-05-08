@@ -1,6 +1,5 @@
 import axios from "axios";
 import { ACCESS_TOKEN, REFRESH_TOKEN, env_api } from "./consts";
-// === MOCK: для возврата к серверу — раскомментируй код ниже и удали мок-блок ===
 
 function AuthClean() {
 	localStorage.removeItem(ACCESS_TOKEN);
@@ -11,26 +10,15 @@ function AuthClean() {
 }
 
 export const verifyToken = async (token: string): Promise<boolean> => {
-	/* ======================== MOCK ======================== */
-	return true;
-	/* ======================== MOCK END ======================== */
-
-	/*
 	try {
 		const res = await axios.post(`${env_api}a/api-token/`, { token });
 		return res.status === 200;
 	} catch {
 		return false;
 	}
-	*/
 };
 
 export const refreshToken = async (): Promise<string | null> => {
-	/* ======================== MOCK ======================== */
-	return "mock-access-token";
-	/* ======================== MOCK END ======================== */
-
-	/*
 	try {
 		const refreshTokenValue = localStorage.getItem(REFRESH_TOKEN);
 		if (!refreshTokenValue) return null;
@@ -46,41 +34,22 @@ export const refreshToken = async (): Promise<string | null> => {
 		AuthClean();
 		return null;
 	}
-	*/
 };
 
 export const getValidAccessToken = async (): Promise<string | null> => {
-	/* ======================== MOCK ======================== */
-	return "mock-access-token";
-	/* ======================== MOCK END ======================== */
-
-	/*
 	const accessToken = localStorage.getItem(ACCESS_TOKEN);
 	if (!accessToken) return null;
 	const isValid = await verifyToken(accessToken);
 	if (isValid) return accessToken;
 	return await refreshToken();
-	*/
 };
 
 export const isAuthenticated = async (): Promise<boolean> => {
-	/* ======================== MOCK ======================== */
-	return true;
-	/* ======================== MOCK END ======================== */
-
-	/*
 	const token = await getValidAccessToken();
 	return token !== null;
-	*/
 };
 
 export const logoutApi = async (): Promise<void> => {
-	/* ======================== MOCK ======================== */
-	AuthClean();
-	return;
-	/* ======================== MOCK END ======================== */
-
-	/*
 	try {
 		const res = await axios.post(`${env_api}a/api-token/logout`, {
 			refresh: localStorage.getItem(REFRESH_TOKEN),
@@ -98,5 +67,4 @@ export const logoutApi = async (): Promise<void> => {
 		AuthClean();
 		return;
 	}
-	*/
 };

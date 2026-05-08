@@ -46,7 +46,7 @@ const ChatInterface: React.FC = () => {
 					.includes(searchQuery.toLowerCase())
 			)
 		);
-	}, [searchQuery, chats]);
+	}, [searchQuery]);
 
 	useEffect(() => {
 		(async function getBots() {
@@ -68,7 +68,7 @@ const ChatInterface: React.FC = () => {
 				setIsLoading(false);
 			}
 		})();
-	}, [dispatch, readSessions]);
+	}, []);
 
 	const redirect = async (e: React.MouseEvent, chat: IChatSession) => {
 		e.preventDefault();

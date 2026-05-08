@@ -28,7 +28,7 @@ const Tags = ({ selectedTags, setSelectedTags }: TagsProps) => {
                 console.log(error);
             }
         })();
-    }, [dispatch, getPopularTags]);
+    }, []);
     function addTag(tag: ITag) {
         setSelectedTags([...selectedTags, tag]);
         setTags(

@@ -82,7 +82,7 @@ const Chat = () => {
                 setIsLoading(false);
             }
         })();
-    }, [params.id, dispatch, readSession]);
+    }, []);
 
     const inputRef = useRef<HTMLInputElement>(null);
     const sendRef = useRef<HTMLButtonElement>(null);

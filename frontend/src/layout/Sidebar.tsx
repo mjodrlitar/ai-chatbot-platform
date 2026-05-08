@@ -46,7 +46,7 @@ const Sidebar = () => {
         if (userID && username && avatarUrl) {
             dispatch(auth(data), setTheme(JSON.parse(theme)));
         }
-    }, [dispatch]);
+    }, []);
 
     function collapse() {
         setCollapse((isCollapsed) => !isCollapsed);

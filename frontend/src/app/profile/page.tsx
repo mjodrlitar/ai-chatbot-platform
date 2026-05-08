@@ -139,9 +139,6 @@ const ProfilePage = () => {
                                         <div className="absolute inset-0 bg-white/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                                     </div>
                                     <div className="flex-1 space-y-3">
-                                        <h2 className="text-2xl font-bold text-white wrap-break-word bg-linear-to-r from-white to-white/70 bg-clip-text">
-                                            {userInfo.name}
-                                        </h2>
                                         <p className="text-white/80 bg-linear-to-r from-white/90 to-white/70 bg-clip-text">
                                             {userInfo.email}
                                         </p>

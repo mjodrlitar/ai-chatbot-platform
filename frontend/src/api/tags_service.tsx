@@ -1,35 +1,10 @@
-import apiClient from "./api_client";
+import { gqlRequest } from "./graphql_client";
+import { GET_POPULAR_TAGS_QUERY } from "./queries";
 
 export default function useTagsService() {
-	/*
-	возвращает следующее:
-	[
-		{
-			"name": "hello",
-			"num_times": 1
-		},
-		{
-			"name": "world",
-			"num_times": 1
-		}
-	]
-	
-	*/
 	const getPopularTags = async (amount: number) => {
-		try {
-			const res = await apiClient.get(`b/tags/${amount}`, {
-				headers: {
-					Authorization: "", // спасение
-				},
-			});
-			if (res.status === 200) {
-				return res.data;
-			} else {
-				return [];
-			}
-		} catch {
-			throw new Error("T_ERROR_LIST");
-		}
+		const result = await gqlRequest<any>(GET_POPULAR_TAGS_QUERY, { amount });
+		return result.getTagList;
 	};
 
 	return { getPopularTags };
