@@ -2,7 +2,7 @@
 import useUserService from "@/api/user_service";
 import AvatarChange from "@/components/AvatarChange";
 import DeleteConfirm from "@/components/DeleteConfirm";
-import { mockUser } from "@/data/mock-bots";
+import { mockUser } from "@/data/mock_db";
 import { useWindow } from "@/hooks/window";
 import { IUser } from "@/interfaces/entries";
 import { openMessage } from "@/store/slices/messageSlice";

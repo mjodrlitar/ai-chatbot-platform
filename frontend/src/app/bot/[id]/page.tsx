@@ -64,7 +64,7 @@ const BotPage = () => {
                 setIsLoading(false);
             }
         })();
-    }, [params.id, readBot]);
+    }, [params.id]);
 
     useEffect(() => {
         setUserDevice(windowWidth);

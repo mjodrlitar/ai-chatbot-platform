@@ -30,7 +30,7 @@ export default function Home() {
     const [bots, setBots] = useState<IBot[]>([]);
     const [reverse, setReverse] = useState(1);
     const [searchInput, setSearchInput] = useState("");
-    console.log("render")
+    
     async function getBots() {
         try {
             if (!next) {
@@ -48,9 +48,10 @@ export default function Home() {
                 reverse,
                 selectedTags,
             );
+            console.log(data)
 
             setNext(data.next);
-            setBots(bots.concat(data.results));
+            setBots(bots.concat(data.items)); //TODO
         } catch (error) {
             console.log(error);
         } finally {
@@ -62,7 +63,7 @@ export default function Home() {
         setNext("b/search");
         setBots([]);
         getBots();
-    }, []);
+    }, [selectedTags, selectedCategory, reverse]);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();

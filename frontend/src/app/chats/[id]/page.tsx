@@ -128,7 +128,6 @@ const Chat = () => {
                 ),
             );
             setMessageInput("");
-            setMessages((prev) => [...prev, response]);
         } catch {
             setMessages((prev) =>
                 prev.map((message) =>
@@ -233,7 +232,7 @@ const Chat = () => {
                             </div>
 
                             <div
-                                className={`flex-1 overflow-y-auto p-4 md:p-6 ${
+                                className={`no-scrollbar flex-1 overflow-y-auto p-4 md:p-6 ${
                                     userDevice === "mobile"
                                         ? "space-y-10"
                                         : "space-y-4"
