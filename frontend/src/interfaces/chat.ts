@@ -1,5 +1,5 @@
 export interface IMessage {
-	id: number;
+	id: string;
 	session: string;
 	role: string;
 	name: string;

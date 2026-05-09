@@ -8,7 +8,7 @@ import useBotService from "@/api/bot_service";
 import { openMessage } from "@/store/slices/messageSlice";
 import AvatarChange from "../AvatarChange";
 import { useSelector } from "react-redux";
-import { RootState } from "@reduxjs/toolkit/query";
+import { RootState } from "@/store/store";
 
 interface NewBotSettingsProps {
     setSelectedBot: React.Dispatch<React.SetStateAction<IBot | null>>;
@@ -72,12 +72,12 @@ const NewBotSettings = ({
         }
     };
 
-    async function saveBot(e: MouseEvent) {
+    async function saveBot(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         e.preventDefault();
         try {
             setBotInfo({
                 ...botInfo,
-                id: new Date(),
+                id: new Date().getTime(),
             });
 
             const response = await createBot(botInfo);
@@ -90,7 +90,7 @@ const NewBotSettings = ({
             dispatch(openMessage("Бот успешно создан"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedBot(null);
         }
@@ -105,7 +105,7 @@ const NewBotSettings = ({
 
     return (
         <div
-            className={`absolute inset-0 min-h-screen ${
+            className={`absolute inset-0 min-h-screen h-fit ${
                 userDevice === "mobile" ? "p-3" : "p-10"
             } backdrop-blur-3xl flex items-center justify-center`}
         >
@@ -126,10 +126,7 @@ const NewBotSettings = ({
                             onClick={() => setSelectedBot(null)}
                             className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 transition-colors flex items-center justify-center text-white"
                         >
-                            <AvatarChange
-                                Info={botInfo.avatar}
-                                setInfo={changeAvatar}
-                            />
+                            X
                         </button>
                     </div>
                     <div className="p-6 h-[90%] w-full">

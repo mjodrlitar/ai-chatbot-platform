@@ -21,7 +21,7 @@ const GenerationSettings = ({
 	const [isLoading, setIsLoading] = React.useState(false);
 	const dispatch = useDispatch();
 
-	async function updateSettings(e: MouseEvent) {
+	async function updateSettings(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
 		e.preventDefault();
 		setIsLoading(true);
 		try {
@@ -31,8 +31,6 @@ const GenerationSettings = ({
 				temperature
 			);
 
-			console.log(response);
-
 			if (!response) {
 				throw new Error("Failed to update settings");
 			}
@@ -41,7 +39,7 @@ const GenerationSettings = ({
 			dispatch(openMessage("Настройки обновлены"));
 			setShowGenerationSettings(false);
 		} catch (error) {
-			console.log(error);
+			console.error(error);
 			dispatch(openMessage("Не удалось обновить настройки"));
 		} finally {
 			setIsLoading(false);

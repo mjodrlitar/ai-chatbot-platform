@@ -35,7 +35,7 @@ const BotOptions = ({
 			);
 		} catch (error) {
 			setBotChats(undefined);
-			console.log(error);
+			console.error(error);
 		} finally {
 			setChatsLoading(false);
 		}

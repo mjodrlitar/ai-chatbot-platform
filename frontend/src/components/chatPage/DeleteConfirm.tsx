@@ -8,13 +8,13 @@ import { useDispatch } from "react-redux";
 const DeleteConfirm = ({ setShowDeleteConfirm, chatInfo, params }) => {
 	const { deleteSession } = useSessionService();
 	const dispatch = useDispatch();
-	async function deleteChat(e: MouseEvent) {
+	async function deleteChat(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
 		e.preventDefault();
 
 		try {
 			const response = await deleteSession(params.id);
 
-			if (response !== 204) {
+			if (!response) { //TODO 204
 				throw new Error("Failed to delete chat");
 			}
 
@@ -23,7 +23,7 @@ const DeleteConfirm = ({ setShowDeleteConfirm, chatInfo, params }) => {
 			router.push("/chats");
 		} catch (error) {
 			dispatch(openMessage("Произошла ошибка при удалении чата"));
-			console.log(error);
+			console.error(error);
 		} finally {
 			setShowDeleteConfirm(false);
 		}

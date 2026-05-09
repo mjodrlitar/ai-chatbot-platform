@@ -1,8 +1,3 @@
-import {
-	IRegisterValidateData,
-	ILoginValidateData,
-} from "@/interfaces/interfaces";
-
 /*
     Коды для понимания:
 
@@ -36,7 +31,7 @@ export const useValidate = () => {
 		emailInput,
 		passwordInput,
 		submitPasswordInput,
-	}: IRegisterValidateData) => {
+	}) => {
 		let isValidate = true;
 		const codeError = [0];
 
@@ -98,7 +93,7 @@ export const useValidate = () => {
 	const loginValidation = ({
 		emailInput,
 		passwordInput,
-	}: ILoginValidateData) => {
+	}) => {
 		let isValidate = true;
 		const codeError = [0];
 

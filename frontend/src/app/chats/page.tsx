@@ -53,7 +53,6 @@ const ChatInterface: React.FC = () => {
 			try {
 				setIsLoading(true);
 				const response = await readSessions();
-				console.log(response);
 
 				if (!response) {
 					throw new Error("Failed to get chats");
@@ -63,7 +62,7 @@ const ChatInterface: React.FC = () => {
 				setFilteredChats(response);
 			} catch (error) {
 				dispatch(initChats(null));
-				console.log(error);
+				console.error(error);
 			} finally {
 				setIsLoading(false);
 			}

@@ -35,7 +35,7 @@ const MyPersonasPage = () => {
             setMyPersonas(data);
         } catch (error) {
             setMyPersonas(null);
-            console.log(error);
+            console.error(error);
         } finally {
             setIsLoading(false);
         }

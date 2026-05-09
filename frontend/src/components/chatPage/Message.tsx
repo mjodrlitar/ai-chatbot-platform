@@ -7,7 +7,7 @@ import {
     copyIcon,
     deleteIcon,
 } from "@/assets/images/images";
-import React, { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { IMessage } from "@/interfaces/chat";
 import useMessageService from "@/api/message_service";
@@ -20,49 +20,28 @@ const Message = ({
     message,
     userDevice,
     setMessages,
+    send
 }: {
     message: IMessage;
     userDevice: string;
     setMessages: React.Dispatch<React.SetStateAction<IMessage[]>>;
+    send:  (e: React.MouseEvent | React.KeyboardEvent) => Promise<void>
 }) => {
     const { selectedTheme } = useSelector((state: RootState) => state);
-    const { deleteMessage, updateMessage } = useMessageService();
-    const [isEditing, setIsEditing] = React.useState(false);
-    const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false);
-    const [newMessage, setNewMessage] = React.useState(message.content);
-    const [isCopied, setIsCopied] = React.useState(false);
+    const { deleteMessage } = useMessageService();
+    const [isEditing, setIsEditing] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [newMessage, setNewMessage] = useState(message.content);
+    const [isCopied, setIsCopied] = useState(false);
     const dispatch = useDispatch();
 
-    async function handleUpdate(e) {
-        e.preventDefault();
-        try {
-            const response = await updateMessage(message.id, newMessage);
-
-            if (!response) {
-                throw new Error("Failed to update message");
-            }
-
-            setMessages((prev) =>
-                prev.filter((m) => m.timestamp <= message.timestamp),
-            );
-            setMessages((prev) => [...prev, response]);
-        } catch (error) {
-            dispatch(
-                openMessage("Произошла ошибка при редактировании сообщения"),
-            );
-            console.log(error);
-        } finally {
-            closeEditing()
-        }
-    }
-
-    async function handleDelete(e, message) {
+    async function handleDelete(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, message: IMessage) {
         e.preventDefault();
         try {
             if (message.status === "send") {
-                const response = await deleteMessage(message.id);
+                const response = await deleteMessage(message.id.toString());
 
-                if (response !== 204) {
+                if (!response) { //TODO 204
                     throw new Error("Failed to delete message");
                 }
             }
@@ -76,11 +55,11 @@ const Message = ({
             );
         } catch (error) {
             dispatch(openMessage("Произошла ошибка при удалении сообщения"));
-            console.log(error);
+            console.error(error);
         }
     }
 
-    const copyBtnRef = React.useRef<HTMLButtonElement>(null);
+    const copyBtnRef = useRef<HTMLButtonElement>(null);
 
     function handleCopy() {
         navigator.clipboard.writeText(message.content);
@@ -152,7 +131,7 @@ const Message = ({
                             </button>
                             <button
                                 className="p-[3px] hover:bg-gray-400 rounded-[5px]"
-                                onClick={(e) => handleUpdate(e)}
+                                //TODO когда нибудь добавить onClick={(e) => handleUpdate(e)}
                             >
                                 <Image
                                     src={okIcon}
@@ -212,20 +191,9 @@ const Message = ({
                                 />
                             </button>
                             {message.role === "user" && (
-                                <>
-                                    <button
-                                        className="p-[3px] hover:bg-gray-400 rounded-[5px]"
-                                        onClick={openEditing}
-                                    >
-                                        <Image
-                                            src={editIcon}
-                                            alt="edit-icon"
-                                            width={20}
-                                            height={20}
-                                        />
-                                    </button>
-                                    <button
-                                        className="p-[3px] hover:bg-gray-400 rounded-[5px]"
+                                
+                                <button
+                                className="p-[3px] hover:bg-gray-400 rounded-[5px]"
                                         onClick={() =>
                                             setShowDeleteConfirm(true)
                                         }
@@ -237,8 +205,19 @@ const Message = ({
                                             height={20}
                                         />
                                     </button>
-                                </>
+                                
                             )}
+                            {/* <button
+                                className="p-[3px] hover:bg-gray-400 rounded-[5px]"
+                                onClick={openEditing}
+                            >
+                                <Image
+                                    src={editIcon}
+                                    alt="edit-icon"
+                                    width={20}
+                                    height={20}
+                                />
+                            </button> */}
                         </div>
                     </>
                 )}

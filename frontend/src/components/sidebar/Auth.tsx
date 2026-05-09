@@ -49,7 +49,7 @@ const Auth = () => {
 
 			if (response != "Успешно") {
 				setAuthError(
-					response === -1 ? "Ошибка при регистрации" : response
+					response === "-1" ? "Ошибка при регистрации" : response
 				);
 				throw new Error("Registration error");
 			}
@@ -74,7 +74,7 @@ const Auth = () => {
 			});
 			handleClose();
 		} catch (error) {
-			console.log(error);
+			console.error(error);
 		}
 	}
 
@@ -113,7 +113,7 @@ const Auth = () => {
 			handleClose();
 		} catch (error) {
 			setAuthError("Пользователь не найден");
-			console.log(error);
+			console.error(error);
 		}
 	}
 

@@ -5,8 +5,8 @@ import { IsOpen } from "@/interfaces/interfaces";
 import { useDispatch, useSelector } from "react-redux";
 import { Theme } from "@/types/types";
 import { themes } from "@/utils/themes";
-import { RootState } from "@reduxjs/toolkit/query";
 import { setTheme } from "@/store/slices/themeSlice";
+import { RootState } from "@/store/store";
 
 const ThemesList = ({ isOpen, setOpen }: IsOpen) => {
     const [isThemesOpen, setThemesOpen] = useState(false);
@@ -79,31 +79,27 @@ const ThemesList = ({ isOpen, setOpen }: IsOpen) => {
                       }
             }
         >
-            {isThemesOpen && (
-                <>
-                    {themesList.map((theme: Theme) => {
-                        console.log(theme, selectedTheme);
-                        return (
-                            <button
-                                key={theme.name}
-                                className={`flex gap-10 rounded-[10px] p-2 hover:border-2 min-w-fit ${
-                                    theme.name === selectedTheme.name &&
-                                    "border-2 border-black bg-violet-100"
-                                }`}
-                                onClick={() => switchThemes(theme)}
-                            >
-                                <Image
-                                    src={theme.src}
-                                    alt={`${theme.name}-theme-icon`}
-                                    width={25}
-                                    height={25}
-                                />
-                                <p>{theme.name}</p>
-                            </button>
-                        );
-                    })}
-                </>
-            )}
+            {isThemesOpen &&
+                themesList.map((theme: Theme) => {
+                    return (
+                        <button
+                            key={theme.name}
+                            className={`flex gap-10 rounded-[10px] p-2 hover:border-2 min-w-fit ${
+                                theme.name === selectedTheme.name &&
+                                "border-2 border-black bg-violet-100"
+                            }`}
+                            onClick={() => switchThemes(theme)}
+                        >
+                            <Image
+                                src={theme.src}
+                                alt={`${theme.name}-theme-icon`}
+                                width={25}
+                                height={25}
+                            />
+                            <p>{theme.name}</p>
+                        </button>
+                    );
+                })}
         </motion.div>
     );
 };

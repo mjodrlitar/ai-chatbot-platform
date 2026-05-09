@@ -1,5 +1,5 @@
 import { IPersona } from "@/interfaces/entries";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { closeIcon } from "@/assets/images/images";
 import { RootState } from "@/store/store";
@@ -47,7 +47,9 @@ const NewPersonaSettings = ({
         setUserDevice(windowWidth);
     }, [windowWidth]);
 
-    async function savePersona(e: MouseEvent) {
+    async function savePersona(
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    ) {
         e.preventDefault();
         try {
             setPersonaInfo({
@@ -65,7 +67,7 @@ const NewPersonaSettings = ({
             dispatch(openMessage("Персона успешно создана!"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedPersona(null);
         }

@@ -10,7 +10,6 @@ export const messageSlice = createSlice({
 	initialState,
 	reducers: {
 		openMessage: (state, { payload }) => {
-			console.log(payload)
 			state.isOpen = true;
 			state.text = payload;
 		},

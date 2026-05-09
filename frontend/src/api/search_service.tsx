@@ -1,3 +1,4 @@
+import { ITag } from "@/interfaces/interfaces";
 import { gqlRequest } from "./graphql_client";
 import { SEARCH_BOTS_QUERY } from "./queries";
 import { searchMockBots } from "@/data/mock_db";
@@ -10,7 +11,7 @@ export default function useSearchService() {
     pageSize?: number,
     sortBy?: number,
     method?: number,
-    tags?: string[]
+    tags?: ITag[]
   ) => {
     // const result = await gqlRequest<any>(SEARCH_BOTS_QUERY, {
     //   filter: query ?? "",

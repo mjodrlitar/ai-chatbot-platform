@@ -16,12 +16,12 @@ import Image from "next/image";
 import { useWindow } from "@/hooks/window";
 import Auth from "@/components/sidebar/Auth";
 import { useSelector } from "react-redux";
-import { RootState } from "@reduxjs/toolkit/query";
 import { useDispatch } from "react-redux";
 import { auth, logout, showAuth } from "@/store/slices/userSlice";
 import { logoutApi } from "@/api/token_service";
 import { useRouter } from "next/navigation";
 import { setTheme } from "@/store/slices/themeSlice";
+import { RootState } from "@/store/store";
 
 const Sidebar = () => {
     const windowWidth = useWindow();
@@ -59,7 +59,7 @@ const Sidebar = () => {
 
     const dispatch = useDispatch();
 
-    function logOut(event: MouseEvent) {
+    function logOut(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         event.preventDefault();
         logoutApi();
         dispatch(logout());
@@ -67,7 +67,7 @@ const Sidebar = () => {
     }
 
     const router = useRouter();
-    function redirect(e: MouseEvent, href: string) {
+    function redirect(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, href: string) {
         e.preventDefault();
         if (!user.user) {
             dispatch(showAuth(true));
@@ -77,7 +77,7 @@ const Sidebar = () => {
         checkDevice(e, href);
     }
 
-    function checkDevice(e: MouseEvent, href: string) {
+    function checkDevice(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, href: string) {
         e.preventDefault();
         if (userDevice === "mobile") {
             setCollapse(true);

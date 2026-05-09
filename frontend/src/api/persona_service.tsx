@@ -10,7 +10,7 @@ import { IPersona } from "@/interfaces/entries";
 import { mockPersonas, getMockPersonaById, createMockPersona, updateMockPersona, deleteMockPersona } from "@/data/mock_db";
 
 export default function usePersonaService() {
-  const createPersona = async (fields: IPersona) => {
+  const createPersona = async (fields: Omit<IPersona, "id">) => {
     // const result = await gqlRequest<any>(CREATE_PERSONA_MUTATION, {
     //   fields: {
     //     id: fields.id ?? `persona-${Date.now()}`,
@@ -36,7 +36,7 @@ export default function usePersonaService() {
     return deleteMockPersona(pk);
   };
 
-  const updatePersona = async (fields: IPersona, pk: string) => {
+  const updatePersona = async (fields: IPersona, pk: number) => {
     // const result = await gqlRequest<any>(EDIT_PERSONA_MUTATION, {
     //   fields: {
     //     id: pk,

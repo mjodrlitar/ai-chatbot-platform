@@ -3,7 +3,7 @@ import { SEND_MESSAGE_MUTATION, DELETE_MESSAGE_MUTATION, EDIT_MESSAGE_MUTATION }
 import { createMockMessage, updateMockMessage, deleteMockMessage, getMockMessagesBySessionId } from "@/data/mock_db";
 
 export default function useMessageService() {
-  const sendMessage = async (session: string, content: string) => {
+  const sendMessage = async (session: string, id: string, content: string) => {
     // const result = await gqlRequest<any>(SEND_MESSAGE_MUTATION, {
     //   chatId: session,
     //   messageContent: {
@@ -13,7 +13,7 @@ export default function useMessageService() {
     // });
     // return result.sendMessage;
     return createMockMessage(session, {
-      id: Date.now(),
+      id,
       session: session,
       role: "user",
       name: "User",
@@ -33,7 +33,7 @@ export default function useMessageService() {
     // For simplicity, we'll just return true if any deletion succeeds
     const sessions = ["chat-1", "chat-2", "chat-3"];
     for (const session of sessions) {
-      if (deleteMockMessage(session, parseInt(pk))) {
+      if (deleteMockMessage(session, pk)) {
         return true;
       }
     }
@@ -52,7 +52,7 @@ export default function useMessageService() {
     // Note: pk is message ID, need to find session ID
     const sessions = ["chat-1", "chat-2", "chat-3"];
     for (const session of sessions) {
-      if (updateMockMessage(session, parseInt(pk), content)) {
+      if (updateMockMessage(session, pk, content)) {
         return true;
       }
     }

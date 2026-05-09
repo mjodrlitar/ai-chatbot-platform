@@ -12,6 +12,7 @@ import Loading from "@/components/Loading";
 import Tags from "@/components/mainPage/Tags";
 import { useWindow } from "@/hooks/window";
 import { IBot } from "@/interfaces/entries";
+import { ITag } from "@/interfaces/interfaces";
 import { RootState } from "@/store/store";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +22,7 @@ export default function Home() {
     const windowWidth = useWindow();
     const [userDevice, setUserDevice] = useState(windowWidth);
     const { searchBots } = useSearchService();
-    const [selectedTags, setSelectedTags] = useState<string[]>([]);
+    const [selectedTags, setSelectedTags] = useState<ITag[]>([]);
     const [selectedCategory, setSelectedCategory] = useState(0);
     const { user } = useSelector((state: RootState) => state);
     const router = useRouter();
@@ -48,12 +49,11 @@ export default function Home() {
                 reverse,
                 selectedTags,
             );
-            console.log(data)
 
             setNext(data.next);
             setBots(bots.concat(data.items)); //TODO
         } catch (error) {
-            console.log(error);
+            console.error(error);
         } finally {
             setIsLoading(false);
         }

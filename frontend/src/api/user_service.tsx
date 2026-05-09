@@ -7,7 +7,7 @@ interface UserFields {
   username?: string;
   password?: string;
   email?: string;
-  avatar?: File | null;
+  avatar?: File | string | null;
   description?: string;
 }
 

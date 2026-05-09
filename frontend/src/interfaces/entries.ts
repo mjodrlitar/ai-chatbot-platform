@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 
 export interface IUser {
-	id: number;
+	id: number | string;
 	name: string;
 	email: string;
 	description: string;

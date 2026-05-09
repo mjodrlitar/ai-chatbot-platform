@@ -5,7 +5,7 @@ export const getThemes = async () => {
 		const response = await axios.get("http://localhost:3002/themes");
 		return response.data;
 	} catch (error) {
-		console.log(error);
+		console.error(error);
 		return null;
 	}
 };

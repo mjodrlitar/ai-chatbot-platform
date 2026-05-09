@@ -5,8 +5,8 @@ import { useEffect, useState, Dispatch, SetStateAction } from "react";
 import { useDispatch } from "react-redux";
 
 interface TagsProps {
-    selectedTags: string[];
-    setSelectedTags: Dispatch<SetStateAction<string[]>>;
+    selectedTags: ITag[];
+    setSelectedTags: Dispatch<SetStateAction<ITag[]>>;
 }
 
 const Tags = ({ selectedTags, setSelectedTags }: TagsProps) => {
@@ -25,7 +25,7 @@ const Tags = ({ selectedTags, setSelectedTags }: TagsProps) => {
                 setTags(response);
             } catch (error) {
                 dispatch(openMessage("Произошла ошибка при получении тегов"));
-                console.log(error);
+                console.error(error);
             }
         })();
     }, []);

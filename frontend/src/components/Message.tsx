@@ -1,9 +1,9 @@
 import { closeIcon } from "@/assets/images/images";
 import { closeMessage } from "@/store/slices/messageSlice";
-import { RootState } from "@reduxjs/toolkit/query";
+import { RootState } from "@/store/store";
 import { motion } from "motion/react";
 import Image from "next/image";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
 const Message = () => {

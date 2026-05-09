@@ -1,4 +1,4 @@
-import { IBot, IPersona } from "@/interfaces/entries";
+import { IPersona } from "@/interfaces/entries";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { closeIcon } from "@/assets/images/images";
@@ -34,8 +34,8 @@ const PersonaSettings = ({
         setPersonaInfo(initialPersona);
     }, [initialPersona]);
 
-    function changePersona(updatedBot: IBot) {
-        setPersonaInfo(updatedBot);
+    function changePersona(updatedPersona: IPersona) {
+        setPersonaInfo(updatedPersona);
     }
 
     useEffect(() => {
@@ -43,7 +43,9 @@ const PersonaSettings = ({
     }, [windowWidth]);
 
     const dispatch = useDispatch();
-    async function updatePersonaFunc(e: MouseEvent) {
+    async function updatePersonaFunc(
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    ) {
         e.preventDefault();
         try {
             setPersonaInfo({
@@ -51,7 +53,10 @@ const PersonaSettings = ({
                 id: new Date(),
             });
 
-            const response = await updatePersona(personaInfo, personaInfo.id);
+            const response = await updatePersona(
+                personaInfo,
+                personaInfo.id.valueOf(),
+            );
 
             if (!response) {
                 throw new Error("Failed to update persona");
@@ -61,7 +66,7 @@ const PersonaSettings = ({
             dispatch(openMessage("Информация о персоне обновлена!"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedPersona(personaInfo);
             setIsChange(false);
@@ -70,7 +75,7 @@ const PersonaSettings = ({
 
     async function deletePersonaFunc() {
         try {
-            const response = await deletePersona(personaInfo.id);
+            const response = await deletePersona(personaInfo.id.toString());
 
             if (!response) {
                 throw new Error("Failed to delete bot");
@@ -80,7 +85,7 @@ const PersonaSettings = ({
             dispatch(openMessage("Бот удалён"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedPersona(null);
         }

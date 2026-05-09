@@ -62,7 +62,7 @@ export default function useSessionService() {
   const readSessions = async () => {
     // const result = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId: "user-1" });
     // return result.getChatList;
-    return require("@/data/mock_db").mockChats;
+    return mockChats;
   };
 
   const readBotSessions = async (id: string) => {

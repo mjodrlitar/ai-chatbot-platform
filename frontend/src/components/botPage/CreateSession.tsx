@@ -25,7 +25,7 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
     >(null);
 
     const redirect = async (
-        e: MouseEvent,
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
         botId: string,
         personaId: string,
     ) => {
@@ -48,7 +48,6 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
             } else {
                 const newSession = await createSession(personaId, botID);
                 if (newSession) {
-                    console.log(newSession);
 
                     sessionStorage.setItem(
                         "selectedChat",
@@ -75,7 +74,7 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                 setPersonasList(response);
             } catch (error) {
                 setPersonasList(undefined);
-                console.log(error);
+                console.error(error);
             } finally {
                 setLoadingPersonas(false);
             }
@@ -107,12 +106,12 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                     <div className="flex flex-col items-center justify-center gap-3 w-full">
                         {personasList.map((persona) => (
                             <button
-                                key={persona.id}
-                                onClick={(e) => redirect(e, botID, persona.id)}
+                                key={persona.id.toString()}
+                                onClick={(e) => redirect(e, botID, persona.id.toString())}
                                 className={`${selectedTheme.options.middleground} hover:bg-gray-200 hover:text-black flex items-center gap-3 text-start border rounded-[10px] w-full p-5`}
                             >
                                 <Image
-                                    src={persona.avatar}
+                                    src={persona.avatar.toString()}
                                     alt="avatar"
                                     width={50}
                                     height={50}

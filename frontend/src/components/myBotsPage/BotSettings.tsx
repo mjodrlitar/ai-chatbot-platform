@@ -1,5 +1,5 @@
 import { IBot } from "@/interfaces/entries";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { addIcon, closeIcon } from "@/assets/images/images";
 import { RootState } from "@/store/store";
@@ -30,8 +30,6 @@ const BotSettings = ({
     const [isShowDelete, setShowDelete] = useState(false);
 
     useEffect(() => {
-        console.log(initialBot);
-
         setBotInfo(initialBot);
     }, [initialBot]);
 
@@ -65,10 +63,10 @@ const BotSettings = ({
     };
 
     const dispatch = useDispatch();
-    async function updateBotFunc(e: MouseEvent) {
+    async function updateBotFunc(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         e.preventDefault();
         try {
-            const response = await updateBot(botInfo, botInfo.id);
+            const response = await updateBot(botInfo, String(botInfo.id));
 
             if (!response) {
                 throw new Error("Failed to create bot");
@@ -79,7 +77,7 @@ const BotSettings = ({
             dispatch(openMessage("Информация о боте была обновлена"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedBot(null);
         }
@@ -87,7 +85,7 @@ const BotSettings = ({
 
     async function deleteBotFunc() {
         try {
-            const response = await deleteBot(botInfo.id);
+            const response = await deleteBot(String(botInfo.id));
 
             if (!response) {
                 throw new Error("Failed to delete bot");
@@ -97,7 +95,7 @@ const BotSettings = ({
             dispatch(openMessage("Бот удалён"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
-            console.log(error);
+            console.error(error);
         } finally {
             setSelectedBot(null);
         }
@@ -105,7 +103,7 @@ const BotSettings = ({
 
     return (
         <div
-            className={`absolute inset-0 min-h-screen ${
+            className={`absolute inset-0 min-h-screen h-fit ${
                 userDevice === "mobile" ? "p-3" : "p-10"
             } backdrop-blur-3xl flex items-center justify-center`}
         >
@@ -358,11 +356,11 @@ const BotSettings = ({
                                         Публичное описание
                                     </label>
                                     <textarea
-                                        value={botInfo.publicDescription}
+                                        value={botInfo.public_description}
                                         onChange={(e) => {
                                             changeBot({
                                                 ...botInfo,
-                                                publicDescription:
+                                                public_description:
                                                     e.target.value,
                                             });
                                         }}

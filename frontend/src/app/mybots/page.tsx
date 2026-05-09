@@ -41,10 +41,10 @@ const MyBotsPage = () => {
                 throw new Error("Failed to get user bots");
             }
 
-            setMyBots(data.results);
+            setMyBots(data);
         } catch (error) {
             setMyBots(null);
-            console.log(error);
+            console.error(error);
         } finally {
             setIsLoading(false);
         }
@@ -80,7 +80,7 @@ const MyBotsPage = () => {
                 ) : (
                     <div className="flex gap-5 flex-wrap w-full">
                         <motion.button
-                            className={`${selectedTheme.options.middleground} backdrop-blur-sm rounded-3xl p-6 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-500 border-2 border-white/30 hover:border-4 hover:border-white group custom-border-card min-h-[300px] flex flex-col items-center justify-center gap-4`}
+                            className={`${selectedTheme.options.middleground} backdrop-blur-sm w-[240px] rounded-3xl p-6 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-500 border-2 border-white/30 hover:border-4 hover:border-white group custom-border-card min-h-[300px] flex flex-col items-center justify-center gap-4`}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => {

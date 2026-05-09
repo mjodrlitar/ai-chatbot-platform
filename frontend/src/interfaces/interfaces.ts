@@ -17,5 +17,5 @@ export interface IsOpen {
 
 export interface ITag {
 	name: string;
-	num_times: number;
+	count: number;
 }

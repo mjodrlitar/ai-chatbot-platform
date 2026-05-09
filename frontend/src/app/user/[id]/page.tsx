@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Image from "next/image";
+import { IUser } from "@/interfaces/entries";
 
 const UserPage = () => {
     const { selectedTheme } = useSelector((state: RootState) => state);
@@ -15,16 +16,7 @@ const UserPage = () => {
     const [userDevice, setUserDevice] = useState(windowWidth);
     const router = useRouter();
 
-    const [userInfo, setUserInfo] = useState<{
-        user: {
-            avatar: string;
-            username: string;
-            email: string;
-            date_joined: string;
-        };
-        bots: Array<{ id: string }>;
-        description: string;
-    } | null>(null);
+    const [userInfo, setUserInfo] = useState<IUser>(null);
     const [isLoading, setLoading] = useState(false);
     const { readUser } = useUserService();
     const userId = useParams() as { id: string };
@@ -39,14 +31,13 @@ const UserPage = () => {
             setLoading(true);
             try {
                 const response = await readUser(userId.id as string);
-                console.log(response);
 
                 if (!response) {
                     throw new Error("Failed to get user data");
                 }
                 setUserInfo(response);
             } catch (error) {
-                console.log(error);
+                console.error(error);
             } finally {
                 setLoading(false);
             }
@@ -91,7 +82,7 @@ const UserPage = () => {
                                 className={`${selectedTheme.options.border} border rounded-[10px] bg-black min-w-40 min-h-40`}
                             >
                                 <Image
-                                    src={userInfo.user.avatar}
+                                    src={userInfo.image}
                                     alt="avatar"
                                     width={100}
                                     height={100}
@@ -99,12 +90,12 @@ const UserPage = () => {
                                 />
                             </div>
                             <div>
-                                <p>{userInfo.user.username}</p>
-                                <p>{userInfo.user.email}</p>
+                                <p>{userInfo.name}</p>
+                                <p>{userInfo.email}</p>
                                 <p className="wrap-break-word">
                                     Создан:
                                     {new Date(
-                                        userInfo.user.date_joined,
+                                        userInfo.createDate,
                                     ).toLocaleDateString()}
                                 </p>
                             </div>
