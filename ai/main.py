@@ -1,4 +1,5 @@
-import grpc
+import grpc.aio
+import asyncio
 from concurrent import futures
 import generate_pb2
 import generate_pb2_grpc
@@ -22,9 +23,6 @@ class Generate(generate_pb2_grpc.ResponseServicer):
         }
 
     async def GenerateRequest(self, request, context):
-        # here will be your code
-        # eg router to providers, logs...
-
         prov_name = request.settings.provider.providerName.lower()
         handler = self.handlers.get(prov_name)
 
@@ -33,25 +31,49 @@ class Generate(generate_pb2_grpc.ResponseServicer):
             from providers.generic import GenericProvider
             handler = GenericProvider()
 
-        #if handler: ...
+        if handler:
+            messages = []
 
-        return generate_pb2.ReplyRequest(content = "")
+            system_content = ""
+            if request.settings.provider.customPrompt:
+                system_content += f" {request.settings.provider.customPrompt}"
+            messages.append({
+                "role":"system",
+                "content": system_content
+            })
 
-def serve():
+            #convo history ↓
+            
+            #if hasattr(request, 'history'):
+                
+            messages.append({
+                "role": "user", 
+                "content": request.content
+            })
+
+            try:
+                response_text = await handler.generate(messages, request.settings)
+                return generate_pb2.ReplyRequest(content=response_text)
+            except Exception as e:
+                print(f"Error: {e}")
+                return generate_pb2.ReplyRequest(content=f"Error processing request: {str(e)}")
+            
+        return generate_pb2.ReplyRequest(content="Error: Unknown Provider")
+
+async def serve():
     # setup
-    server = grpc.server(futures.ThreadPoolExecutor(max_workers=8)) #maybe to change later to async version
+    server = grpc.aio.server()
+    #server = grpc.server(futures.ThreadPoolExecutor(max_workers=8)) #maybe to change later to async version
     generate_pb2_grpc.add_ResponseServicer_to_server(Generate(), server)
     server.add_insecure_port('[::]:50051')
 
     # starting server
     # also create a logs or use a module :logging: for logs 
-    print("[  OK  ] - Server Started at ::50051")
-    try:
-        server.start()
-        server.wait_for_termination()
-    except KeyboardInterrupt:
-        # handle ctrl+c
-        print("[ FAIL ] - Server Stopped (KeyboardInterrupt)")
+    print(f"[ OK ] - Server Started at ::50051")
+
+    await server.start()
+    await server.wait_for_termination()
+  
 
 if __name__ == "__main__":
-    serve()
+    asyncio.run(serve())
