@@ -1,4 +1,7 @@
 syntax = "proto3";
+package services.ai;
+
+option go_package = "aiGRPC/";
 
 message Provider {
     // if "custom", then require an 
@@ -7,15 +10,15 @@ message Provider {
     // for example, it could be "electron-hub" or "chutes"
     string providerName = 1;
 
-    // api key (must be decrypted on server)
-    string apiKey = 2;
+    // api key (must be decrypted on __server__)
+    string APIKey = 2;
     
-    // must be provided us <company_or_model_series>/<model_name>
+    // must be provided like <company_or_model_series>/<model_name>
     // for example, google/gemini-3-pro-preview
-    string model  = 3;
+    string modelName  = 3;
 
     // if provider is custom or unknown, provide URL
-    string apiURL = 4;
+    string APIURL = 4;
 
     // could be null - if null, use our prompt
     string customPrompt = 5;
@@ -25,30 +28,55 @@ message Provider {
     string reasoningEffort = 7; // how he thinks, use it if possible
 }
 
-message UserSettings {
-    // from settings of generation
-    // + provider
-    uint32 tokenCount  = 1; // message size (or limit) from ai
-    float  temperature = 2; // how creatively the model responses
-    uint32 contextSize = 3; // how much messages user wanna keep
+message GenerationSettings {
+    uint32 tokenMaximum  = 1; // message size (or limit) from ai
+    float  temperature = 2; // how creative the model responses
+}
 
+message UserSettings {
+    // removed contextSize due collecting messages on the server (will be collected on the server)
+    GenerationSettings generationSettings = 1;
     // settings of provider
-    Provider provider = 4;
+    Provider provider = 2;
+}
+
+message ChatbotData {
+    // info for generation
+    string name = 1; // "localname" from schema
+    string description = 2;
+    string scenario = 3; // optional
+    string messageFormat = 4; // optional. Maybe do hybrid prompt? 
+}
+
+message PersonaData {
+    string name = 1; 
+    string description = 2;
 }
 
 message GenerateRequest {
-    string content = 1;
+    
+    message Message {
+        string content = 1;
+        // aka assistant or user (iirc some providers can rename "assistant")
+        // (try to keep role "assistant")
+        string role = 2;
+    }
+    repeated Message context = 1;
+    ChatbotData chatbotData = 2;
+    PersonaData personaData = 3;
 
-    UserSettings settings = 2;
-    // still in progress
+    // provider + generation settings
+    UserSettings settings = 4;
 }
 
 message ReplyRequest {
     string content = 1;
-    
-    string thinkContent = 2; // could be null if user disabled it
 
-    uint32 outputTokens = 3; // for contextSize
+    string role = 2;
+    
+    string thinkContent = 3; // could be null if user disabled it
+
+    uint32 outputTokens = 4; // for contextSize
 
     // wip
 }

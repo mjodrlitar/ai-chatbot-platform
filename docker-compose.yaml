@@ -1,11 +1,11 @@
 services:
   db:
-    image: postgres:latest
+    image: postgres:17
     container_name: db
     restart: always
+    env_file: .env.example
     environment:
       POSTGRES_USER: ${PG_USERNAME}
-      POSTGRES_PASSWORD: ${PG_PASSWORD}
       POSTGRES_DB: ${PG_DB}
       POSTGRES_PORT: 5432
 
@@ -18,21 +18,21 @@ services:
       - postgres_data:/var/lib/postgresql/data/
     ports:
       - "5432:5432"
-  
-  db_admin: 
-    image: dpage/pgadmin4
-    container_name: db-dashboard
-    restart: always
-    depends_on:
-      - db
-    ports:
-      - "5050:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    
 
-  client: 
+  # db_admin:
+    # image: dpage/pgadmin4
+    # container_name: db-dashboard
+    # restart: always
+    # depends_on:
+    #   - db
+    # ports:
+    #   - "5050:80"
+    # environment:
+    #   PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+    #   PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+
+
+  client:
     container_name: frontend
     build: ./frontend
     ports:
@@ -42,7 +42,7 @@ services:
       - db
     develop:
       watch:
-        - action: rebuild 
+        - action: rebuild
           path: ./frontend
           target: /app/client
           ignore:
@@ -54,7 +54,6 @@ services:
     build: ./backend
     ports:
       - "8080:8080"
-    # restart: always - после фреймворков разкоментируется
     depends_on:
       db:
         condition: service_healthy
@@ -63,6 +62,11 @@ services:
         - action: rebuild
           path: ./backend
           target: /app/server
+    env_file: .env.example
+    environment:
+      POSTGRES_USER: ${PG_USERNAME}
+      POSTGRES_DB: ${PG_DB}
+
   ai:
     container_name: ai_module
     build: ./ai

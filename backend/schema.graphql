@@ -1,0 +1,346 @@
+# directives part
+
+# in this case if user have active jwt-token, then we can 
+# provide extended work with app
+directive @hasAuthToken on FIELD_DEFINITION
+directive @belongsTo on FIELD_DEFINITION
+directive @isPublic on FIELD_DEFINITION # connected to bot
+
+# scalars
+# https://gqlgen.com/reference/scalars/
+scalar Upload # supported in go
+scalar Time # also supported in go
+
+type User {
+  id: ID! # uuid
+  username: String!
+  email: String!
+
+  description: String # can be null
+  avatarURL: String  # frontend can handle default avatar
+
+  chatbots: [Chatbot!]
+  personas: [Persona!]
+  chats: [Chat!] # could be [] or [list...]
+
+  createdAt: Time
+  updatedAt: Time
+}
+
+input UserFields {
+  username: String
+  email: String
+  description: String
+  avatarURL: String  
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type GenerationSettings {
+  id: ID!
+  belongsTo: User!
+  tokenMaximum: Int
+  temperature: Float
+  contextSize: Int
+}
+
+input GenerationSettingsInput {
+  id: ID!
+  belongsToID: ID!
+  tokenMaximum: Int
+  temperature: Float
+  contextSize: Int
+}
+
+type Provider {
+  id: ID!
+  belongsTo: User!
+  providerName: String
+  apiKey: String
+  modelName: String
+  apiURL: String # non-required (except "custom")
+
+  customPrompt: String # can be provided by user
+  setThink: Boolean # actually, default is "True"
+
+  # note: **NOT ALL** providers can do this.
+  # on frontend part verify oportunity of provider
+  # to handle with this
+  reasoningEffort: String # low, medium or high... 
+}
+
+input ProviderInput {
+  id: ID!
+  belongsToID: ID
+  providerName: String
+  apiKey: String
+  modelName: String
+  apiURL: String # non-required (except "custom")
+
+  customPrompt: String # can be provided by user
+  setThink: Boolean # actually, default is "True"
+
+  # note: **NOT ALL** providers can do this.
+  # on frontend part verify oportunity of provider
+  # to handle with this
+  reasoningEffort: String # low, medium or high... 
+}
+
+type Chatbot {
+  id: ID!
+  # public info
+  name: String!
+  publicDescription: String
+  belongsTo: User!
+  avatarURL: String
+
+  tags: [Tag!]
+
+  # some booleans
+  isPublic: Boolean!
+  isHiddenInfo: Boolean!
+  
+
+  # generation info
+  # just to keep in mind - if hiddenInfo is True,
+  # we DONT return it to user! 
+  localname: String # can be name field
+  description: String!
+  firstMessage: String! # didnt used in generation, but used for starting a chat
+  scenario: String
+  messageFormat: String
+  
+
+  sessionCount: Int! # how many chats with the bot
+  createdAt: Time # ISO-formated string
+  updatedAt: Time
+}
+
+input ChatbotFields {
+  id: ID!
+  name: String
+  publicDescription: String
+  belongsToID: ID
+  avatarURL: String
+
+  tags: [String]
+
+  isPublic: Boolean
+  isHiddenInfo: Boolean
+
+  localname: String
+  description: String
+  firstMessage: String
+  scenario: String
+  messageFormat: String
+}
+
+type Favorite {
+  chatbot: Chatbot!
+  belongsTo: User!
+}
+
+type Persona {
+  id: ID!
+  name: String! # for generation
+  description: String! # for generation
+  avatarURL: String
+
+  belongsTo: User!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input PersonaFields {
+  id: ID!
+  belongsToID: ID!
+  name: String
+  description: String
+  avatarURL: String
+}
+
+type Message {
+  id: ID!
+  role: String! # assistant or user
+  content: String!
+  tokenSize: Int!
+
+  createdAt: Time # ISO-formated string
+  updatedAt: Time
+}
+
+input MessageInput {
+  role: String!
+  content: String!
+}
+
+type Chat {
+  id: ID!
+  chatname: String!
+
+  # what persona and chatbot is used:
+  persona: Persona!
+  chatbot: Chatbot!
+  
+  # other content
+  messages: [Message!]!
+  createdAt: Time
+  # note: our aim is date of update 
+  # for correct history of sessions 
+  updatedAt: Time!
+}
+
+input NewChat {
+  id: ID!
+  chatname: String
+  personaID: ID
+  chatbotID: ID
+}
+
+type Tag {
+  name: String!
+  count: Int! # maybe will be used for searching? 
+}
+
+input PaginationInput {
+  # offset-based
+  offset: Int = 0
+  limit: Int = 20
+}
+
+type ChatbotSearch {
+  items: [Chatbot!]!
+  totalCount: Int!
+  hasNextPage: Boolean!
+}
+
+type Query {
+  # get user-data
+  getUser(id: ID!): User 
+    @hasAuthToken
+  # searches
+  searchBots(filter: String, pagination: PaginationInput): ChatbotSearch!
+    @isPublic
+  # bot related
+  getChatBot(id: ID!): Chatbot!
+    # there will be some combinations with getting a bot
+    @hasAuthToken # there in case if we take OUR bot
+    @belongsTo
+    @isPublic
+  getBotsList(id: ID!): [Chatbot]!
+    # we can get user's bots or foreign user bots
+    @isPublic
+    @belongsTo
+    @hasAuthToken
+  # persona related
+  getPersonaList(user_id: ID!): [Persona]!
+    @hasAuthToken
+    @belongsTo
+  getPersona(id: ID!): Persona!
+    # after getting a list we can send request to get one persona
+    @hasAuthToken
+    @belongsTo
+  
+  # chat related
+  getChatList(user_id: ID!): [Chat]!
+    @hasAuthToken
+    @belongsTo 
+  getChatMessages(id: ID!): [Message!]!
+    @hasAuthToken
+    @belongsTo
+  # gensettings and provider
+  getGenerationSettings(id: ID!): GenerationSettings!
+    @hasAuthToken
+    @belongsTo 
+  getProviderList(user_id: ID!): [Provider!]!
+    @hasAuthToken
+    @belongsTo 
+  getProvider(id: ID!): Provider!
+    @hasAuthToken
+    @belongsTo 
+}
+
+type Mutation {
+  # user mutations (creations of anything)
+  registerUser(username: String!, email: String!, password: String!): User!
+  loginUser(email: String!, password: String!): AuthPayload!
+  editUser(fields: UserFields): User! 
+    @hasAuthToken
+  deleteUser(id: ID!): ID! 
+    @hasAuthToken
+  uploadUserAvatar(image: Upload!): Boolean! 
+    @hasAuthToken # i will think about this part
+
+  # chatbot mutations
+  createChatbot(fields: ChatbotFields): Chatbot! 
+    @hasAuthToken
+  editChatbot(fields: ChatbotFields): Chatbot! 
+    @hasAuthToken 
+    @belongsTo
+  deleteChatbot(id: ID!): ID! 
+    @hasAuthToken 
+    @belongsTo
+  uploadChatBotAvatar(image: Upload!): Boolean!
+    @hasAuthToken
+    @belongsTo
+  
+  # persona mutations
+  createPersona(fields: PersonaFields): Persona!
+    @hasAuthToken
+  editPersona(fields: PersonaFields): Persona!
+    @hasAuthToken
+    @belongsTo
+  deletePersona(id: ID!): ID!
+    @hasAuthToken
+    @belongsTo
+  uploadPersonaAvatar(image: Upload): Boolean!
+    @hasAuthToken
+    @belongsTo
+  # chat mutations
+  # logic: we send request to create new chat with bot
+  # and when it created server will paste 1st message automatically
+  # in messages
+  createNewChat(fields: NewChat): Chat!
+    @hasAuthToken
+    @isPublic # you cannot create chat with foreign private bot...
+    @belongsTo
+  deleteChat(id: ID!): ID! 
+    @hasAuthToken
+    @belongsTo
+  editChat(id: ID!, fields: NewChat): Chat!
+    @hasAuthToken
+    @belongsTo
+  
+  # message thing
+  sendMessage(chat_id: ID!, messageContent: MessageInput!): Message!
+    @hasAuthToken
+    @belongsTo
+  deleteMessage(messageID: ID!): ID!
+    @hasAuthToken
+    @belongsTo
+  editMessage(messageID: ID!, messageContent: MessageInput!): Message!
+    @hasAuthToken
+    @belongsTo
+  
+  # generation settings
+  # note: we cannot delete them
+  addGenerationSettings(settings: GenerationSettingsInput!): GenerationSettings!
+    @hasAuthToken
+  editGenerationSettings(id: ID!, settings: GenerationSettingsInput): GenerationSettings!
+    @hasAuthToken
+    @belongsTo
+  # provider
+  # we can add, remove and edit them
+  addProvider(provider: ProviderInput!): Provider!
+    @hasAuthToken
+    @belongsTo
+  editProvider(id: ID!, provider: ProviderInput): Provider!
+    @hasAuthToken
+    @belongsTo
+  deleteProvider(id: ID!): ID!
+    @hasAuthToken
+    @belongsTo
+}

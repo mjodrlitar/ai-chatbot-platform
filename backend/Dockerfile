@@ -3,6 +3,7 @@ FROM golang:latest
 WORKDIR /app/server
 
 COPY go.mod go.sum ./
+COPY ../.env.example ./
 
 RUN go mod download
 
