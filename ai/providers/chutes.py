@@ -21,28 +21,28 @@ class ChutesProvider:
     async def generate(self, messages: list, settings):
         provider = settings.provider
 
-        if not provider.apiKey:
+        if not provider.APIKey:
             raise ProviderAuthError("Chutes API key not found")
         
-        url = provider.apiURL or "https://llm.chutes.ai/v1/chat/completions"
+        url = provider.APIURL or "https://llm.chutes.ai/v1/chat/completions"
 
         headers = {
                 "Content-Type": "application/json",
                 # REDACTED
-                "Authorization": f"Bearer {provider.apiKey}"
+                "Authorization": f"Bearer {provider.APIKey}"
             }
         
         payload = {
-            "model": provider.model,
+            "model": provider.modelName,
             "messages": messages,
             "stream": False,
             "temperature": (
-                settings.temperature
-                if settings.temperature is not None #or hhow else do we handle the limits?
+                settings.generationSettings.temperature
+                if settings.generationSettings.temperature is not None #or hhow else do we handle the limits?
                 else 0.7),
             "max_tokens": (
-                settings.tokenCount
-                if settings.tokenCount is not None 
+                settings.generationSettings.tokenMaximum
+                if settings.generationSettings.tokenMaximum is not None 
                 else 1024),
         }
 
@@ -63,6 +63,9 @@ class ChutesProvider:
                 data = await resp.json()
 
                 if 'choices' in data and len(data['choices']) > 0:
+                    """
+                    Вернуть словарь с данными
+                    """
                     return data['choices'][0]['message']['content']
                 else: return "Error: Provider returned an empty response :("
     

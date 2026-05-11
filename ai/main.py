@@ -5,24 +5,24 @@ import generate_pb2
 import generate_pb2_grpc
 
 #imporing provider logics
-from providers.anthropic import AnthropicProvider
+#from providers.anthropic import AnthropicProvider
 from providers.chutes import ChutesProvider
-from providers.googleaistudio import GoogleAiStudioProvider
-from providers.openai import OpenAIProvider
-from providers.openrouter import OpenRouterProvider
+#from providers.googleaistudio import GoogleAiStudioProvider
+#from providers.openai import OpenAIProvider
+#from providers.openrouter import OpenRouterProvider
 
 
 class Generate(generate_pb2_grpc.ResponseServicer):
     def __init__(self):
         self.handlers = {
-            "anthropic": AnthropicProvider(),
+            #"anthropic": AnthropicProvider(),
             "chutes": ChutesProvider(),
-            "google": GoogleAiStudioProvider(),
-            "openai": OpenAIProvider(),
-            "openrouter": OpenRouterProvider()
+            #"google": GoogleAiStudioProvider(),
+            #"openai": OpenAIProvider(),
+            #"openrouter": OpenRouterProvider()
         }
 
-    async def GenerateRequest(self, request):
+    async def Generate(self, request, context):
         prov_name = request.settings.provider.providerName.lower()
         handler = self.handlers.get(prov_name)
 
@@ -55,7 +55,7 @@ class Generate(generate_pb2_grpc.ResponseServicer):
 
 async def serve():
     # setup
-    server = grpc.aio.server()
+    server = grpc.aio.server(futures.ThreadPoolExecutor(max_workers=10))
     generate_pb2_grpc.add_ResponseServicer_to_server(Generate(), server)
     server.add_insecure_port('[::]:50051')
     # starting server
