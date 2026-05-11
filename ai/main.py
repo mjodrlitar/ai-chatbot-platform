@@ -22,7 +22,7 @@ class Generate(generate_pb2_grpc.ResponseServicer):
             "openrouter": OpenRouterProvider()
         }
 
-    async def GenerateRequest(self, request, context):
+    async def GenerateRequest(self, request):
         prov_name = request.settings.provider.providerName.lower()
         handler = self.handlers.get(prov_name)
 
@@ -43,13 +43,6 @@ class Generate(generate_pb2_grpc.ResponseServicer):
             })
 
             #convo history ↓
-            
-            #if hasattr(request, 'history'):
-                
-            messages.append({
-                "role": "user", 
-                "content": request.content
-            })
 
             try:
                 response_text = await handler.generate(messages, request.settings)
@@ -63,10 +56,8 @@ class Generate(generate_pb2_grpc.ResponseServicer):
 async def serve():
     # setup
     server = grpc.aio.server()
-    #server = grpc.server(futures.ThreadPoolExecutor(max_workers=8)) #maybe to change later to async version
     generate_pb2_grpc.add_ResponseServicer_to_server(Generate(), server)
     server.add_insecure_port('[::]:50051')
-
     # starting server
     # also create a logs or use a module :logging: for logs 
     print(f"[ OK ] - Server Started at ::50051")
