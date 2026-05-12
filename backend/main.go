@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/signal"
 	"server/db"
-	"server/middleware/aiGRPC"
 
 	"syscall"
 	"time"
@@ -22,17 +21,7 @@ func main() {
 	// DEBUG
 	godotenv.Load(".env.example")
 
-	db, err := db.Connection()
-	if err != nil {
-		slog.Error(fmt.Sprint(err.Error()))
-		os.Exit(1)
-	}
-
-	// to make db proper closure afterwards
-	postgres, err := db.DB()
-	if err != nil {
-		slog.Error(err.Error())
-	}
+	DB := db.Init()
 
 	server := &http.Server{
 		Addr:        string(os.Getenv("SERVER_ADDR")),
@@ -48,7 +37,7 @@ func main() {
 	defer conn.Close()
 
 	// grpc client
-	grpcClient := aiGRPC.NewResponseClient(conn)
+	// grpcClient := aiGRPC.NewResponseClient(conn)
 
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -66,13 +55,13 @@ func main() {
 	slog.Info("Captured shutdown signal")
 	// Настя подметила, что начали появляться частые проблемы с провайдерами, поэтому такой таймаут
 	// дальнейший контекст используется при генерации из middleware
-	grpcCtx, grpcCancel := context.WithTimeout(context.Background(), 3*time.Minute)
-	defer grpcCancel()
+	// grpcCtx, grpcCancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	// defer grpcCancel()
 
 	generalCtx, stopServer := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopServer()
 
-	postgres.Close()
+	DB.Close()
 	if err := server.Shutdown(generalCtx); err != nil {
 		slog.Error(fmt.Sprintf("Error gracufully shutting down an HTTP server: %s", err.Error()))
 		os.Exit(1)

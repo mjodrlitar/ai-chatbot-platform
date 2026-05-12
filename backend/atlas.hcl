@@ -5,13 +5,13 @@ data "external_schema" "gorm" {
     "-mod=mod",
     "ariga.io/atlas-provider-gorm",
     "load",
-    "--path", "./path/to/models",
+    "--path", "./models",
     "--dialect", "postgres", // | postgres | sqlite | sqlserver
   ]
 }
 env "gorm" {
   src = data.external_schema.gorm.url
-  dev = "docker://postgres/18"
+  dev = "docker://postgres/17"
 
   migration {
     dir = "file://migrations"
