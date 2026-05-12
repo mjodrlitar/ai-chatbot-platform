@@ -21,7 +21,7 @@ export const themes = {
 			src: redThemeIcon,
 			options: {
 				background: "bg-[#211928]",
-				middleground: "bg-gradient-to-r from-[#77080E] to-[#560211]",
+				middleground: "bg-gradient-to-r from-[#560211] to-[#47000D]",
 				text: "text-white",
 				border: "border-white",
 				elementBackground:

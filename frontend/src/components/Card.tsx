@@ -34,17 +34,6 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
                     height={140}
                     className="relative z-10 w-full h-full"
                 />
-                {entity.session_count && (
-                    <div className="absolute bottom-3 right-3 text-xs font-semibold text-white flex gap-2">
-                        <Image
-                            src={chatIcon}
-                            alt="chat-icon"
-                            width={20}
-                            height={20}
-                        />
-                        <p>{entity.session_count}</p>
-                    </div>
-                )}
             </div>
 
             <div className="relative flex flex-col gap-2 p-5 h-[60%] bg-linear-to-b from-transparent to-black/40">
@@ -73,6 +62,17 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
                     </div>
                 )}
 
+                {entity.session_count && (
+                    <div className="absolute bottom-3 right-3 text-xs font-semibold text-white flex gap-2">
+                        <Image
+                            src={chatIcon}
+                            alt="chat-icon"
+                            width={20}
+                            height={20}
+                        />
+                        <p>{entity.session_count}</p>
+                    </div>
+                )}
                 <div className="absolute bottom-0 right-0 w-20 h-20 bg-linear-to-tl from-purple-500/30 to-transparent rounded-tl-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             </div>
 
