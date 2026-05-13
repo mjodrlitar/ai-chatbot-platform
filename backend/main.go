@@ -8,25 +8,83 @@ import (
 	"os"
 	"os/signal"
 	"server/db"
+	"server/graph"
+	"server/middleware"
+	"strings"
 
 	"syscall"
 	"time"
 
+	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/99designs/gqlgen/graphql/handler/extension"
+	"github.com/99designs/gqlgen/graphql/handler/lru"
+	"github.com/99designs/gqlgen/graphql/handler/transport"
+	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/joho/godotenv"
+	"github.com/vektah/gqlparser/v2/ast"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-func main() {
-	// DEBUG
-	godotenv.Load(".env.example")
+// withCORS allows browser apps on another origin to call POST /query (Authorization header).
+// Set CORS_ALLOW_ORIGIN to a single origin (e.g. http://localhost:3000) when using cookies;
+// leave unset for * (no credentials).
+func withCORS(next http.Handler) http.Handler {
+	origin := strings.TrimSpace(os.Getenv("CORS_ALLOW_ORIGIN"))
+	if origin == "" {
+		origin = "*"
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		if origin != "*" {
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
+		}
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
+func main() {
+	// Load both; missing files are ignored. Later keys do not override existing env (godotenv.Load).
+	_ = godotenv.Load(".env")
+	_ = godotenv.Load(".env.example")
+
+	graphQLPort := strings.TrimSpace(os.Getenv("GRAPHQL_PORT"))
+	if graphQLPort == "" {
+		graphQLPort = "8088"
+	}
 	DB := db.Init()
 
+	cfg := graph.Config{
+		Resolvers:  &graph.Resolver{DB: DB},
+		Directives: graph.NewDirectiveRoot(DB),
+	}
+	srv := handler.New(graph.NewExecutableSchema(cfg))
+
+	srv.AddTransport(transport.Options{})
+	srv.AddTransport(transport.GET{})
+	srv.AddTransport(transport.POST{})
+
+	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
+
+	srv.Use(extension.Introspection{})
+	srv.Use(extension.AutomaticPersistedQuery{
+		Cache: lru.New[string](100),
+	})
+
+	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
+	http.Handle("/query", withCORS(middleware.GraphQLAuthMiddleware(srv)))
+
 	server := &http.Server{
-		Addr:        string(os.Getenv("SERVER_ADDR")),
-		ReadTimeout: 5 * time.Second,
-		IdleTimeout: 60 * time.Second,
+		Addr:         ":" + graphQLPort,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 30 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
 
 	conn, err := grpc.NewClient(os.Getenv("GRPC_URL"), grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -61,10 +119,16 @@ func main() {
 	generalCtx, stopServer := context.WithTimeout(context.Background(), 15*time.Second)
 	defer stopServer()
 
-	DB.Close()
 	if err := server.Shutdown(generalCtx); err != nil {
 		slog.Error(fmt.Sprintf("Error gracufully shutting down an HTTP server: %s", err.Error()))
 		os.Exit(1)
+	}
+	if sqlDB, err := DB.DB(); err == nil {
+		if err := sqlDB.Close(); err != nil {
+			slog.Error(fmt.Sprintf("Error closing database: %s", err.Error()))
+		}
+	} else {
+		slog.Error(fmt.Sprintf("Error getting sql DB handle: %s", err.Error()))
 	}
 	slog.Info("An HTTP server has been gracefully shutted down")
 }
