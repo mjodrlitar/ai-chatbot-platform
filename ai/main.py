@@ -57,7 +57,7 @@ class Generate(generate_pb2_grpc.ResponseServicer):
             system_content = compiled_system_prompt.strip()
 
             if request.settings.provider.customPrompt:
-                system_content += f"\n\nAdditional Instructions:\n{request.settings.provider.custom_prompt.strip()}"
+                system_content += f"\n\nAdditional Instructions:\n{request.settings.provider.customPrompt.strip()}"
             messages.append({
                 "role":"system",
                 "content": system_content
@@ -69,11 +69,12 @@ class Generate(generate_pb2_grpc.ResponseServicer):
                         "role": msg.role if msg.role else "user",
                         "content": msg.content
                     })
-
+            """"
             messages.append({
                 "role": "user",
-                "content": request.content
+                "content": request.context # ???
             })
+            """
 
             try:
                 response_text = await handler.generate(messages, request.settings)
