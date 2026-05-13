@@ -10,6 +10,7 @@ import (
 	"server/db"
 	"server/graph"
 	"server/middleware"
+	"server/middleware/aiGRPC"
 	"strings"
 
 	"syscall"
@@ -59,9 +60,16 @@ func main() {
 		graphQLPort = "8088"
 	}
 	DB := db.Init()
+	conn, err := grpc.NewClient(os.Getenv("GRPC_URL"), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		// Max, think about what to do if grpc is broken
+		slog.Error(fmt.Sprintf("AI cannot be accessed due no connection via gRPC: %s", err.Error()))
+	}
+	defer conn.Close()
+	grpcClient := aiGRPC.NewResponseClient(conn)
 
 	cfg := graph.Config{
-		Resolvers:  &graph.Resolver{DB: DB},
+		Resolvers:  &graph.Resolver{DB: DB, AIClient: grpcClient},
 		Directives: graph.NewDirectiveRoot(DB),
 	}
 	srv := handler.New(graph.NewExecutableSchema(cfg))
@@ -86,13 +94,6 @@ func main() {
 		WriteTimeout: 30 * time.Second,
 		IdleTimeout:  120 * time.Second,
 	}
-
-	conn, err := grpc.NewClient(os.Getenv("GRPC_URL"), grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		// Max, think about what to do if grpc is broken
-		slog.Error(fmt.Sprintf("AI cannot be accessed due no connection via gRPC: %s", err.Error()))
-	}
-	defer conn.Close()
 
 	// grpc client
 	// grpcClient := aiGRPC.NewResponseClient(conn)

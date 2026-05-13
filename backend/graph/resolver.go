@@ -1,6 +1,9 @@
 package graph
 
-import "gorm.io/gorm"
+import (
+	"server/middleware/aiGRPC"
+	"gorm.io/gorm"
+)
 
 // This file will not be regenerated automatically.
 //
@@ -9,6 +12,7 @@ import "gorm.io/gorm"
 
 type Resolver struct {
 	DB *gorm.DB
+	AIClient aiGRPC.ResponseClient
 }
 
 // Because I decided to separete resolvers unit tests into a different package,

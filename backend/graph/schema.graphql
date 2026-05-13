@@ -48,7 +48,7 @@ type GenerationSettings {
 }
 
 input GenerationSettingsInput {
-  id: ID!
+  id: ID
   belongsToID: ID!
   tokenMaximum: Int
   temperature: Float
@@ -73,7 +73,7 @@ type Provider {
 }
 
 input ProviderInput {
-  id: ID!
+  id: ID
   belongsToID: ID
   providerName: String
   apiKey: String
@@ -120,13 +120,13 @@ type Chatbot {
 }
 
 input ChatbotFields {
-  id: ID!
-  name: String
+  id: ID
+  name: String!
   publicDescription: String
   belongsToID: ID
   avatarURL: String
 
-  tags: [String]
+  tags: [String!]
 
   isPublic: Boolean
   isHiddenInfo: Boolean
@@ -155,7 +155,7 @@ type Persona {
 }
 
 input PersonaFields {
-  id: ID!
+  id: ID
   belongsToID: ID!
   name: String
   description: String
@@ -194,10 +194,10 @@ type Chat {
 }
 
 input NewChat {
-  id: ID!
+  id: ID
   chatname: String
-  personaID: ID
-  chatbotID: ID
+  personaID: ID!
+  chatbotID: ID!
 }
 
 type Tag {

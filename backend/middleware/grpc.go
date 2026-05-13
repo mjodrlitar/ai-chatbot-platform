@@ -9,10 +9,8 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"os"
 	"server/models"
 	"server/middleware/aiGRPC"
-	"server/utils"
 	"slices"
 )
 
@@ -75,16 +73,11 @@ func preparePersona(p *models.Persona) *aiGRPC.PersonaData {
 }
 
 func prepareProvider(p models.Provider) (*aiGRPC.Provider, error) {
-	decryptedKey, err := utils.Decrypt(p.APIKey, os.Getenv("AES_KEY"))
-	if err != nil {
-		// and yeah, it will be REAL problem if something NOT okay with key
-		slog.Error("Issue with decrypting of key. Stopping preparing...")
-		return nil, fmt.Errorf("CANNOT DECRYPT THE APIKEY.")
-	}
+	
 	return &aiGRPC.Provider{
 		ProviderName:    p.ProviderName,
 		ModelName:       p.ModelName,
-		APIKey:          decryptedKey,
+		APIKey:          p.APIKey,
 		APIURL:          p.APIURL,
 		CustomPrompt:    p.CustomPrompt,
 		SetThink:        p.SetThink,

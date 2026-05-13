@@ -2,12 +2,11 @@ FROM golang:latest
 
 WORKDIR /app/server
 
-COPY backend/go.mod backend/go.sum ./
-COPY .env.example ./
+COPY go.mod go.sum ./
 
 RUN go mod download
 
-COPY backend/ .
+COPY . .
 
 EXPOSE 8088
 

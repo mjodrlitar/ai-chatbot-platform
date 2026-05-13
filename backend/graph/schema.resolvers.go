@@ -32,7 +32,6 @@ func gqlAPIError(code, message string) error {
 		},
 	}
 }
-
 func loadAuthUser(ctx context.Context, db *gorm.DB) (*models.User, error) {
 	auth, ok := middleware.AuthFromContext(ctx)
 	if !ok || auth.Err != nil || auth.Email == "" {
@@ -49,7 +48,6 @@ func loadAuthUser(ctx context.Context, db *gorm.DB) (*models.User, error) {
 	}
 	return &u, nil
 }
-
 func messageTokenSize(content string) uint16 {
 	n := utf8.RuneCountInString(content)
 	if n <= 0 {
@@ -936,51 +934,178 @@ func (r *mutationResolver) EditChat(ctx context.Context, id string, fields *mode
 }
 
 // SendMessage is the resolver for the sendMessage field.
-func (r *mutationResolver) SendMessage(ctx context.Context, chatID string, messageContent models.MessageInput) (*models.Message, error) {
+func (r *mutationResolver) SendMessage(
+	ctx context.Context,
+	chatID string,
+	messageContent models.MessageInput,
+) (*models.Message, error) {
+
 	caller, err := loadAuthUser(ctx, r.DB)
 	if err != nil {
 		return nil, err
 	}
+
 	cid, err := uuid.Parse(chatID)
 	if err != nil {
 		return nil, gqlAPIError("BAD_USER_INPUT", "invalid chat id")
 	}
+
 	var chat models.Chat
-	if err := r.DB.WithContext(ctx).First(&chat, "id = ?", cid).Error; err != nil {
+
+	err = r.DB.
+		WithContext(ctx).
+		Preload("Chatbot").
+		Preload("Persona").
+		Preload("Messages", func(db *gorm.DB) *gorm.DB {
+			return db.Order("created_at asc")
+		}).
+		First(&chat, "id = ?", cid).
+		Error
+
+	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gqlAPIError("NOT_FOUND", "chat not found")
 		}
-		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to send message")
+
+		return nil, gqlAPIError(
+			"INTERNAL_SERVER_ERROR",
+			"failed to load chat",
+		)
 	}
+
 	if chat.UserID != caller.ID {
 		return nil, gqlAPIError("FORBIDDEN", "not your chat")
 	}
+
 	role := strings.ToLower(strings.TrimSpace(messageContent.Role))
-	if role != "user" && role != "assistant" {
-		return nil, gqlAPIError("BAD_USER_INPUT", "role must be user or assistant")
+	if role != "user" {
+		return nil, gqlAPIError(
+			"BAD_USER_INPUT",
+			"role must be user",
+		)
 	}
+
 	content := strings.TrimSpace(messageContent.Content)
 	if content == "" {
-		return nil, gqlAPIError("BAD_USER_INPUT", "content is required")
+		return nil, gqlAPIError(
+			"BAD_USER_INPUT",
+			"content is required",
+		)
 	}
+
 	now := time.Now()
-	msg := models.Message{
+
+	// user message
+	userMsg := models.Message{
 		ID:        uuid.New(),
-		Role:      role,
+		Role:      "user",
 		Content:   content,
 		TokenSize: messageTokenSize(content),
 		ChatID:    cid,
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	if err := r.DB.WithContext(ctx).Omit("Chat").Create(&msg).Error; err != nil {
-		slog.Error("send message", "err", err)
-		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to send message")
+
+	// save user message first
+	if err := r.DB.
+		WithContext(ctx).
+		Omit("Chat").
+		Create(&userMsg).
+		Error; err != nil {
+
+		slog.Error("save user message", "err", err)
+
+		return nil, gqlAPIError(
+			"INTERNAL_SERVER_ERROR",
+			"failed to save message",
+		)
 	}
-	if err := r.DB.WithContext(ctx).Model(&models.Chat{}).Where("id = ?", cid).Update("updated_at", now).Error; err != nil {
-		slog.Error("send message: bump chat", "err", err)
+
+	// append into context
+	chat.Messages = append(chat.Messages, userMsg)
+
+	var provider models.Provider
+	if err := r.DB.
+		WithContext(ctx).
+		Where("user_id = ?", caller.ID).
+		First(&provider).
+		Error; err != nil {
+
+		return nil, gqlAPIError(
+			"NOT_FOUND",
+			"user provider not found",
+		)
 	}
-	return &msg, nil
+
+	var genSettings models.GenerationSettings
+	if err := r.DB.
+		WithContext(ctx).
+		Where("user_id = ?", caller.ID).
+		First(&genSettings).
+		Error; err != nil {
+
+		return nil, gqlAPIError(
+			"NOT_FOUND",
+			"generation settings not found",
+		)
+	}
+	if r.AIClient == nil {
+		slog.Error("AIClient is nil")
+		panic("AIClient is nil")
+	}
+	// grpc request
+	resp, err := middleware.SendRequest(
+		ctx,
+		r.AIClient, // grpc client
+		&chat.Chatbot,
+		&chat.Persona,
+		&provider,
+		&genSettings,
+		&chat.Messages,
+	)
+
+	if err != nil {
+		slog.Error("grpc generate", "err", err)
+
+		return nil, gqlAPIError(
+			"INTERNAL_SERVER_ERROR",
+			"generation failed",
+		)
+	}
+
+	assistantMsg := models.Message{
+		ID:        uuid.New(),
+		Role:      resp.Role,
+		Content:   resp.Content,
+		TokenSize: uint16(resp.OutputTokens),
+		ChatID:    cid,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+
+	if err := r.DB.
+		WithContext(ctx).
+		Omit("Chat").
+		Create(&assistantMsg).
+		Error; err != nil {
+
+		slog.Error("save assistant message", "err", err)
+
+		return nil, gqlAPIError(
+			"INTERNAL_SERVER_ERROR",
+			"failed to save assistant response",
+		)
+	}
+
+	// bump updated_at
+	_ = r.DB.
+		WithContext(ctx).
+		Model(&models.Chat{}).
+		Where("id = ?", cid).
+		Update("updated_at", time.Now()).
+		Error
+
+	return &assistantMsg, nil
 }
 
 // DeleteMessage is the resolver for the deleteMessage field.
@@ -1667,3 +1792,46 @@ type providerResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
 type tagResolver struct{ *Resolver }
 type userResolver struct{ *Resolver }
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//    it when you're done.
+//  - You have helper methods in this file. Move them out to keep these resolver files clean.
+/*
+	func gqlAPIError(code, message string) error {
+	return &gqlerror.Error{
+		Message: message,
+		Extensions: map[string]any{
+			"code": code,
+		},
+	}
+}
+func loadAuthUser(ctx context.Context, db *gorm.DB) (*models.User, error) {
+	auth, ok := middleware.AuthFromContext(ctx)
+	if !ok || auth.Err != nil || auth.Email == "" {
+		return nil, gqlAPIError("UNAUTHORIZED", "Authentication required")
+	}
+	email := strings.ToLower(strings.TrimSpace(auth.Email))
+	var u models.User
+	if err := db.WithContext(ctx).Where("email = ?", email).First(&u).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, gqlAPIError("UNAUTHORIZED", "User not found")
+		}
+		slog.Error("load auth user", "err", err)
+		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to load user")
+	}
+	return &u, nil
+}
+func messageTokenSize(content string) uint16 {
+	n := utf8.RuneCountInString(content)
+	if n <= 0 {
+		return 1
+	}
+	if n > 65535 {
+		return 65535
+	}
+	return uint16(n)
+}
+*/
