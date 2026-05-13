@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"server/middleware/aiGRPC"
 	"server/models"
+	"server/middleware/aiGRPC"
 	"server/utils"
 	"slices"
 )
@@ -58,7 +58,7 @@ type UserSettings struct {
 // for big data things
 func prepareChatbot(c *models.Chatbot) *aiGRPC.ChatbotData {
 	return &aiGRPC.ChatbotData{
-		Name:          c.LocalName,
+		Name:          c.Localname,
 		Description:   c.Description,
 		Scenario:      c.Scenario,
 		MessageFormat: c.MessageFormat,

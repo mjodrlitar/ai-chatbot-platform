@@ -1,34 +1,56 @@
 package middleware
 
 import (
-	"github.com/golang-jwt/jwt/v5"
+	"fmt"
 	"os"
+	"strings"
 	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
-// use godotenv.Load() for global envs
-var signKey = []byte(os.Getenv("jwtSignKey"))
+func jwtSignKey() ([]byte, error) {
+	// Read on each use so keys from .env are visible after godotenv.Load in main
+	// (package-level init would run before env files are loaded).
+	k := firstNonEmpty(os.Getenv("JWT_SIGN_KEY"), os.Getenv("jwtSignKey"))
+	if k == "" {
+		return nil, fmt.Errorf("JWT_SIGN_KEY (or jwtSignKey) must be set to a non-empty secret")
+	}
+	return []byte(k), nil
+}
 
-// dont forget verify password first!
-// token creation will be based on email
+func firstNonEmpty(a, b string) string {
+	a, b = strings.TrimSpace(a), strings.TrimSpace(b)
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// GenerateToken issues a JWT with sub = userEmail. Requires JWT_SIGN_KEY in the environment.
 func GenerateToken(userEmail string) (string, error) {
-	payload := jwt.MapClaims{
-		"sub": userEmail,
+	key, err := jwtSignKey()
+	if err != nil {
+		return "", err
+	}
 
-		// working only 24 hours
-		// if there will be WebSocket implementation
-		// then decrease it to 30-60 minutes
+	payload := jwt.MapClaims{
+		"sub": strings.TrimSpace(userEmail),
 		"exp": time.Now().Add(time.Hour * 24).Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
-
-	return token.SignedString(signKey)
+	return token.SignedString(key)
 }
 
+// VerifyToken parses and validates a JWT using the same key as GenerateToken.
 func VerifyToken(tokenString string) (*jwt.Token, error) {
+	key, err := jwtSignKey()
+	if err != nil {
+		return nil, err
+	}
 
 	return jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		return signKey, nil
+		return key, nil
 	})
 }

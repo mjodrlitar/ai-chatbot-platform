@@ -14,7 +14,7 @@ type Chatbot struct {
 	Tags              []Tag  `gorm:"many2many:chatbot_tags;"`
 	IsPublic          bool   `gorm:"not null"`
 	IsHiddenInfo      bool   `gorm:"not null"`
-	LocalName         string `gorm:"not null"`
+	Localname         string `gorm:"not null"`
 	Description       string `gorm:"not null"`
 	FirstMessage      string `gorm:"not null"`
 	Scenario          string
@@ -22,6 +22,7 @@ type Chatbot struct {
 	SessionCount      uint32
 	UserID            uuid.UUID `gorm:"type:uuid;not null;index"`
 	User              User      `gorm:"foreignKey:UserID;references:ID"`
+	BelongsTo         *User     `gorm:"foreignKey:UserID;references:ID"`
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 }

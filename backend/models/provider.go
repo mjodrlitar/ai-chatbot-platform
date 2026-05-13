@@ -14,6 +14,7 @@ type Provider struct {
 	APIURL          string    `gorm:"not null" json:"apiUrl"`
 	UserID          uuid.UUID `gorm:"type:uuid;not null;index" json:"userId"`
 	User            User      `gorm:"foreignKey:UserID;references:ID" json:"user"`
+	BelongsTo       *User     `gorm:"foreignKey:UserID;references:ID" json:"belongsTo"`
 	CustomPrompt    string    `json:"customPrompt"`
 	SetThink        bool      `gorm:"not null" json:"setThink"`
 	ReasoningEffort string    `json:"reasoningEffort"`

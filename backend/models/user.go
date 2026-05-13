@@ -9,7 +9,7 @@ import (
 type User struct {
 	ID           uuid.UUID            `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()" json:"id"`
 	Username     string               `gorm:"type:varchar(255); not null" json:"username"`
-	Password     string               `gorm:"not null" json:"-"` // there is only hash!
+	Password     string               `gorm:"not null" json:"-"`
 	Email        string               `gorm:"not null; unique" json:"email"`
 	Description  string               `json:"description"`
 	AvatarURL    string               `json:"avatarUrl"`
