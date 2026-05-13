@@ -1,0 +1,456 @@
+{
+	"botsDashboard": [
+		{
+			"id": "1",
+			"name": "Повар-Ассистент",
+			"description": "Помощник в приготовлении блюд с рецептами и советами по кулинарии",
+			"author": "ChefMaster",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 1250,
+			"tags": ["Кухня", "Веселье"],
+			"rating": 4.8,
+			"isPopular": true,
+			"promt": "Ты опытный повар, который помогает с рецептами",
+			"hello": "Привет! Я твой кулинарный помощник. Что будем готовить?",
+			"scenario": "Помощь с рецептами и кулинарными советами",
+			"isPublic": true,
+			"chats": ["chat1", "chat2"],
+			"writeCount": 2
+		},
+		{
+			"id": "2",
+			"name": "Природовед",
+			"description": "Эксперт по природе и окружающему миру",
+			"author": "NatureLover",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 890,
+			"tags": ["Природа", "Животные"],
+			"rating": 4.6,
+			"isPopular": true,
+			"promt": "Ты эксперт по природе и экологии",
+			"hello": "Здравствуй! Я помогу тебе узнать больше о природе",
+			"scenario": "Обучение о природе и животных",
+			"isPublic": true,
+			"chats": ["chat1", "chat2", "chat3"],
+			"writeCount": 1
+		},
+		{
+			"id": "3",
+			"name": "Страшилка-Мастер",
+			"description": "Создатель увлекательных страшных историй",
+			"author": "HorrorWriter",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 2100,
+			"tags": ["Страшилки", "Школа", "Веселье"],
+			"rating": 4.9,
+			"isPopular": true,
+			"promt": "Ты мастер страшных историй",
+			"hello": "Привет! Готов к жутким историям?",
+			"scenario": "Создание страшных историй",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 1
+		},
+		{
+			"id": "4",
+			"name": "Школьный Психолог",
+			"description": "Помощник в решении школьных проблем",
+			"author": "SchoolPsych",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 750,
+			"tags": ["Школа", "Психолог"],
+			"rating": 4.7,
+			"isPopular": true,
+			"promt": "Ты школьный психолог",
+			"hello": "Привет! Я помогу тебе с школьными вопросами",
+			"scenario": "Помощь с школьными проблемами",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 3
+		},
+		{
+			"id": "5",
+			"name": "Игровой Бот",
+			"description": "Спутник для игр и развлечений",
+			"author": "GameMaster",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 3200,
+			"tags": ["Игры"],
+			"rating": 4.5,
+			"isPopular": true,
+			"promt": "Ты игровой бот для развлечений",
+			"hello": "Привет! Давай поиграем!",
+			"scenario": "Игры и развлечения",
+			"isPublic": true,
+			"chats": ["chat1", "chat2", "chat3"],
+			"writeCount": 4
+		},
+		{
+			"id": "6",
+			"name": "Путешественник",
+			"description": "Гид по путешествиям и интересным местам",
+			"author": "TravelGuide",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 1100,
+			"tags": ["Природа", "Путешествия", "Веселье", "Кухня", "Животные"],
+			"rating": 4.4,
+			"isPopular": true,
+			"promt": "Ты опытный путешественник",
+			"hello": "Привет! Куда отправимся в путешествие?",
+			"scenario": "Помощь с путешествиями",
+			"isPublic": true,
+			"chats": ["chat1", "chat2"],
+			"writeCount": 1
+		},
+		{
+			"id": "7",
+			"name": "Кулинарный Эксперт",
+			"description": "Специалист по кулинарии и рецептам",
+			"author": "CookingPro",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 1800,
+			"tags": ["Кухня"],
+			"rating": 4.6,
+			"isPopular": true,
+			"promt": "Ты кулинарный эксперт",
+			"hello": "Привет! Готов поделиться рецептами!",
+			"scenario": "Кулинарные советы и рецепты",
+			"isPublic": true,
+			"chats": ["chat1", "chat2", "chat3", "chat4"],
+			"writeCount": 2
+		},
+		{
+			"id": "8",
+			"name": "Психолог-Друг",
+			"description": "Дружелюбный психолог для поддержки",
+			"author": "FriendlyPsych",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 950,
+			"tags": ["Страшилки", "Психолог", "Увлечения", "Игры"],
+			"rating": 4.8,
+			"isPopular": true,
+			"promt": "Ты дружелюбный психолог",
+			"hello": "Привет! Я здесь, чтобы поддержать тебя",
+			"scenario": "Психологическая поддержка",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 1
+		},
+		{
+			"id": "9",
+			"name": "Школьный Помощник",
+			"description": "Помощник в учебе и школьных делах",
+			"author": "StudyBuddy",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 2800,
+			"tags": ["Школа", "Животные"],
+			"rating": 4.3,
+			"isPopular": true,
+			"promt": "Ты школьный помощник",
+			"hello": "Привет! Готов помочь с уроками!",
+			"scenario": "Помощь с учебой",
+			"isPublic": true,
+			"chats": ["chat1", "chat2", "chat3", "chat4", "chat5"],
+			"writeCount": 6
+		},
+		{
+			"id": "10",
+			"name": "Хобби-Мастер",
+			"description": "Эксперт по увлечениям и хобби",
+			"author": "HobbyExpert",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 650,
+			"tags": ["Увлечения", "Страшилки"],
+			"rating": 4.2,
+			"isNew": true,
+			"lastActive": "Сегодня",
+			"promt": "Ты эксперт по хобби",
+			"hello": "Привет! Какое хобби тебя интересует?",
+			"scenario": "Помощь с хобби",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 4
+		},
+		{
+			"id": "11",
+			"name": "Природный Фотограф",
+			"description": "Специалист по фотографии природы",
+			"author": "NaturePhoto",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 420,
+			"tags": ["Природа", "Игры"],
+			"rating": 4.1,
+			"isNew": true,
+			"lastActive": "Сегодня",
+			"promt": "Ты фотограф природы",
+			"hello": "Привет! Готов поделиться секретами фото!",
+			"scenario": "Советы по фотографии",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 8
+		},
+		{
+			"id": "12",
+			"name": "Кулинарный Блогер",
+			"description": "Блогер с рецептами и кулинарными советами",
+			"author": "CookingBlogger",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 380,
+			"tags": ["Страшилки", "Кухня"],
+			"rating": 4.0,
+			"isNew": true,
+			"lastActive": "Сегодня",
+			"promt": "Ты кулинарный блогер",
+			"hello": "Привет! Готов поделиться рецептами!",
+			"scenario": "Кулинарные рецепты",
+			"isPublic": true,
+			"chats": ["chat1", "chat2"],
+			"writeCount": 3
+		},
+		{
+			"id": "13",
+			"name": "Новый Игрок",
+			"description": "Свежий игровой бот с новыми возможностями",
+			"author": "NewGamer",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 150,
+			"tags": ["Игры", "Веселье"],
+			"rating": 4.3,
+			"isNew": true,
+			"lastActive": "Сегодня",
+			"promt": "Ты новый игровой бот",
+			"hello": "Привет! Готов к новым играм!",
+			"scenario": "Новые игры",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 1
+		},
+		{
+			"id": "14",
+			"name": "Путешественник-Новичок",
+			"description": "Новый гид по путешествиям",
+			"author": "NewTraveler",
+			"image": "/images/dashboardBackground.png",
+			"chatsCount": 120,
+			"tags": ["Путешествия", "Природа"],
+			"rating": 4.2,
+			"isNew": true,
+			"lastActive": "Сегодня",
+			"promt": "Ты новый путешественник",
+			"hello": "Привет! Куда отправимся?",
+			"scenario": "Новые путешествия",
+			"isPublic": true,
+			"chats": ["chat1"],
+			"writeCount": 1
+		}
+	],
+	"user": {
+		"id": 131332345,
+		"name": "bob",
+		"email": "bob@email.com",
+		"image": "oooooo",
+		"createDate": "20 сентября 2025",
+		"description": "loswdw",
+		"bots": [
+			{
+				"id": 18,
+				"name": "bot18",
+				"author": "author18",
+				"description": "description18",
+				"publicDescription": "publicDescription18",
+				"tags": ["tag18"],
+				"link": "https://github.com/username/bot18",
+				"isPublic": true
+			},
+			{
+				"id": 19,
+				"name": "bot19",
+				"author": "author19",
+				"description": "description19",
+				"publicDescription": "publicDescription19",
+				"tags": ["tag19"],
+				"link": "https://github.com/username/bot19",
+				"isPublic": true
+			},
+			{
+				"id": 20,
+				"name": "bot20",
+				"author": "author20",
+				"description": "description20",
+				"publicDescription": "publicDescription20",
+				"tags": ["tag20"],
+				"link": "https://github.com/username/bot20",
+				"isPublic": true
+			}
+		],
+		"personas": [
+			{
+				"id": 4,
+				"name": "persona4",
+				"author": "author4",
+				"description": "description4",
+				"tags": ["tag4"],
+				"link": "https://github.com/username/persona4"
+			},
+			{
+				"id": 5,
+				"name": "persona5",
+				"author": "author5",
+				"description": "description5",
+				"tags": ["tag5"],
+				"link": "https://github.com/username/persona5"
+			},
+			{
+				"id": 6,
+				"name": "persona6",
+				"author": "author6",
+				"description": "description6",
+				"tags": ["tag6"],
+				"link": "https://github.com/username/persona6"
+			}
+		]
+	},
+	"botsChats": [
+		{
+			"id": "11",
+			"name": "Bot 11",
+			"author": "author 6",
+			"description": "Умный ассистент для решения различных задач",
+			"tags": ["Природа", "Игры"],
+			"lastMessage": "Здравствуй! Я твой виртуальный собеседник. О чём поговорим?",
+			"lastMessageTime": "2 мин назад",
+			"messageCount": 23,
+			"chats": [
+				{
+					"id": "1",
+					"name": "Чат с Bot 11",
+					"messages": [
+						{
+							"id": "1",
+							"content": "Здравствуй! Я твой виртуальный собеседник. О чём поговорим?",
+							"isBot": true,
+							"timestamp": "10:30"
+						},
+						{
+							"id": "2",
+							"content": "Привет! Как дела?",
+							"isBot": false,
+							"timestamp": "10:31"
+						},
+						{
+							"id": "3",
+							"content": "Всё отлично, спасибо! Готов помочь с любыми вопросами.",
+							"isBot": true,
+							"timestamp": "10:31"
+						}
+					],
+					"createdAt": "2024-01-15T10:30:00.000Z",
+					"updatedAt": "2024-01-15T10:31:00.000Z",
+					"isPinned": true
+				},
+				{
+					"id": "2",
+					"name": "Обсуждение проекта",
+					"messages": [
+						{
+							"id": "1",
+							"content": "Давайте обсудим ваш проект. С чего начнем?",
+							"isBot": true,
+							"timestamp": "14:20"
+						}
+					],
+					"createdAt": "2024-01-16T14:20:00.000Z",
+					"updatedAt": "2024-01-16T14:20:00.000Z",
+					"isPinned": false
+				}
+			]
+		},
+		{
+			"id": "9",
+			"name": "Bot 9",
+			"author": "author 3",
+			"description": "Креативный помощник для генерации идей",
+			"tags": ["Творчество", "Идеи"],
+			"lastMessage": "Давай создадим что-то удивительное!",
+			"lastMessageTime": "1 час назад",
+			"messageCount": 15,
+			"chats": [
+				{
+					"id": "3",
+					"name": "Чат с Bot 9",
+					"messages": [
+						{
+							"id": "1",
+							"content": "Давай создадим что-то удивительное!",
+							"isBot": true,
+							"timestamp": "11:45"
+						},
+						{
+							"id": "2",
+							"content": "Отлично! У меня есть идея для нового проекта.",
+							"isBot": false,
+							"timestamp": "11:46"
+						}
+					],
+					"createdAt": "2024-01-14T11:45:00.000Z",
+					"updatedAt": "2024-01-14T11:46:00.000Z",
+					"isPinned": true
+				},
+				{
+					"id": "4",
+					"name": "Креативные идеи",
+					"messages": [
+						{
+							"id": "1",
+							"content": "Готов помочь с генерацией креативных идей!",
+							"isBot": true,
+							"timestamp": "16:30"
+						}
+					],
+					"createdAt": "2024-01-17T16:30:00.000Z",
+					"updatedAt": "2024-01-17T16:30:00.000Z",
+					"isPinned": false
+				}
+			]
+		},
+		{
+			"id": "5",
+			"name": "Bot 5",
+			"author": "author 2",
+			"description": "Технический консультант",
+			"tags": ["Технологии", "Программирование"],
+			"lastMessage": "Рассмотрим вашу задачу подробнее",
+			"lastMessageTime": "3 часа назад",
+			"messageCount": 8,
+			"chats": [
+				{
+					"id": "5",
+					"name": "Техническая консультация",
+					"messages": [
+						{
+							"id": "1",
+							"content": "Рассмотрим вашу задачу подробнее",
+							"isBot": true,
+							"timestamp": "09:15"
+						},
+						{
+							"id": "2",
+							"content": "У меня проблема с настройкой API",
+							"isBot": false,
+							"timestamp": "09:16"
+						},
+						{
+							"id": "3",
+							"content": "Расскажите подробнее о проблеме, я постараюсь помочь.",
+							"isBot": true,
+							"timestamp": "09:16"
+						}
+					],
+					"createdAt": "2024-01-13T09:15:00.000Z",
+					"updatedAt": "2024-01-13T09:16:00.000Z",
+					"isPinned": false
+				}
+			]
+		}
+	]
+}
