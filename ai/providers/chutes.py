@@ -32,18 +32,20 @@ class ChutesProvider:
                 "Authorization": f"Bearer {provider.APIKey}"
             }
         
+        temp = settings.generationSettings.temperature
+        if temp <= 0:
+                temp = 0.7
+
+        max_tokens = settings.generationSettings.tokenMaximum
+        if max_tokens <= 0:
+            max_tokens = 10128
+
         payload = {
             "model": provider.modelName,
             "messages": messages,
             "stream": False,
-            "temperature": (
-                settings.generationSettings.temperature
-                if settings.generationSettings.temperature is not None #or hhow else do we handle the limits?
-                else 0.7),
-            "max_tokens": (
-                settings.generationSettings.tokenMaximum
-                if settings.generationSettings.tokenMaximum is not None 
-                else 1024),
+            "temperature": temp,
+            "max_tokens": max_tokens
         }
 
         try:
@@ -63,12 +65,20 @@ class ChutesProvider:
                 data = await resp.json()
 
                 if 'choices' in data and len(data['choices']) > 0:
-                    """
-                    Вернуть словарь с данными
-                    """
-                    return data['choices'][0]['message']['content']
-                else: return "Error: Provider returned an empty response :("
-    
+                    usage = data.get('usage', {})
+                    completion_tokens = usage.get('completion_tokens', 0)
+                    
+                    return {
+                        "content": data['choices'][0]['message']['content'],
+                        "role": "assistant",
+                        "output_tokens": completion_tokens
+                    }
+                else: return {
+                        "content": "Provider returned empty response",
+                        "role": "assistant",
+                        "output_tokens": 0
+                    }
+                        
         except asyncio.TimeoutError:
             raise ProviderNetworkError("Request timed out")
 
