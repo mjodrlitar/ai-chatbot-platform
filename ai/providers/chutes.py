@@ -21,29 +21,31 @@ class ChutesProvider:
     async def generate(self, messages: list, settings):
         provider = settings.provider
 
-        if not provider.apiKey:
+        if not provider.APIKey:
             raise ProviderAuthError("Chutes API key not found")
         
-        url = provider.apiURL or "https://llm.chutes.ai/v1/chat/completions"
+        url = provider.APIURL or "https://llm.chutes.ai/v1/chat/completions"
 
         headers = {
                 "Content-Type": "application/json",
                 # REDACTED
-                "Authorization": f"Bearer {provider.apiKey}"
+                "Authorization": f"Bearer {provider.APIKey}"
             }
         
+        temp = settings.generationSettings.temperature
+        if temp <= 0:
+                temp = 0.7
+
+        max_tokens = settings.generationSettings.tokenMaximum
+        if max_tokens <= 0:
+            max_tokens = 10128
+
         payload = {
-            "model": provider.model,
+            "model": provider.modelName,
             "messages": messages,
             "stream": False,
-            "temperature": (
-                settings.temperature
-                if settings.temperature is not None #or hhow else do we handle the limits?
-                else 0.7),
-            "max_tokens": (
-                settings.tokenCount
-                if settings.tokenCount is not None 
-                else 1024),
+            "temperature": temp,
+            "max_tokens": max_tokens
         }
 
         try:
@@ -63,9 +65,20 @@ class ChutesProvider:
                 data = await resp.json()
 
                 if 'choices' in data and len(data['choices']) > 0:
-                    return data['choices'][0]['message']['content']
-                else: return "Error: Provider returned an empty response :("
-    
+                    usage = data.get('usage', {})
+                    completion_tokens = usage.get('completion_tokens', 0)
+                    
+                    return {
+                        "content": data['choices'][0]['message']['content'],
+                        "role": "assistant",
+                        "output_tokens": completion_tokens
+                    }
+                else: return {
+                        "content": "Provider returned empty response",
+                        "role": "assistant",
+                        "output_tokens": 0
+                    }
+                        
         except asyncio.TimeoutError:
             raise ProviderNetworkError("Request timed out")
 

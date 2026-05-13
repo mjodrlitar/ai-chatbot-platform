@@ -36,7 +36,7 @@ class ResponseStub(object):
             channel: A grpc.Channel.
         """
         self.Generate = channel.unary_unary(
-                '/Response/Generate',
+                '/services.ai.Response/Generate',
                 request_serializer=generate__pb2.GenerateRequest.SerializeToString,
                 response_deserializer=generate__pb2.ReplyRequest.FromString,
                 _registered_method=True)
@@ -62,9 +62,9 @@ def add_ResponseServicer_to_server(servicer, server):
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'Response', rpc_method_handlers)
+            'services.ai.Response', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('Response', rpc_method_handlers)
+    server.add_registered_method_handlers('services.ai.Response', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
@@ -86,7 +86,7 @@ class Response(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/Response/Generate',
+            '/services.ai.Response/Generate',
             generate__pb2.GenerateRequest.SerializeToString,
             generate__pb2.ReplyRequest.FromString,
             options,
