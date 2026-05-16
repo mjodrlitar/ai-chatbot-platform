@@ -356,11 +356,11 @@ const BotSettings = ({
                                         Публичное описание
                                     </label>
                                     <textarea
-                                        value={botInfo.public_description}
+                                        value={botInfo.publicDescription}
                                         onChange={(e) => {
                                             changeBot({
                                                 ...botInfo,
-                                                public_description:
+                                                publicDescription:
                                                     e.target.value,
                                             });
                                         }}
@@ -394,11 +394,11 @@ const BotSettings = ({
                                         Первое сообщение
                                     </label>
                                     <textarea
-                                        value={botInfo.first_message}
+                                        value={botInfo.firstMessage}
                                         onChange={(e) => {
                                             changeBot({
                                                 ...botInfo,
-                                                first_message: e.target.value,
+                                                firstMessage: e.target.value,
                                             });
                                         }}
                                         rows={4}

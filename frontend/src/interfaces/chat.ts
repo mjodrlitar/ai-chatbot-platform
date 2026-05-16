@@ -1,3 +1,5 @@
+import { IBot } from "./entries";
+
 export interface IMessage {
 	id: string;
 	session: string;
@@ -5,12 +7,12 @@ export interface IMessage {
 	name: string;
 	avatar: File | string | null;
 	content: string;
-	timestamp: Date;
+	createdAt: string;
 	eval_count: number;
 	status?: "pending" | "send" | "error";
 }
 
-export interface Chat {
+export interface IChat {
 	id: string;
 	name: string;
 	botId: string;
@@ -18,4 +20,5 @@ export interface Chat {
 	createdAt: string;
 	updatedAt: string;
 	isPinned: boolean;
+	chatbot: IBot
 }

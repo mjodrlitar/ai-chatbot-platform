@@ -7,6 +7,7 @@ import { useAuth } from "@/api/auth_service";
 import { useValidate } from "@/hooks/validate";
 import usePersonaService from "@/api/persona_service";
 import { motion } from "motion/react";
+import { openMessage } from "@/store/slices/messageSlice";
 
 const Auth = () => {
 	const [regOrLog, setROL] = useState<"reg" | "log">("log");
@@ -40,7 +41,7 @@ const Auth = () => {
 			}
 
 			const response = await login(loginEmail, loginPassword);
-			console.log(response)
+			console.log("response: ", response)
 			if (response != 200) {
 				throw new Error("Login error");
 			}
@@ -49,16 +50,15 @@ const Auth = () => {
 			const userID = localStorage.getItem("userID");
 			const avatarUrl = localStorage.getItem("avatarUrl");
 
-			console.log(username, userID, avatarUrl)
-
 			dispatch(
 				auth({
 					id: userID,
 					username,
 					avatarUrl: avatarUrl,
 				}),
-				showAuth(false)
 			);
+
+			dispatch(openMessage("Вход выполнен"))
 
 			handleClose();
 		} catch (error) {
@@ -106,14 +106,14 @@ const Auth = () => {
 					username,
 					avatarUrl: avatarUrl,
 				}),
-				showAuth(false)
 			);
-			
+
+			dispatch(openMessage("Регистрация завершена"))
 
 			await createPersona({
 				name: nameInput,
 				description: `Привет, меня зовут ${nameInput}`,
-			});
+			}, userID);
 		} catch (error) {
 			console.error(error);
 		}

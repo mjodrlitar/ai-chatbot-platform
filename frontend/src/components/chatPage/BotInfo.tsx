@@ -34,9 +34,7 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
     return (
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 w-full">
             <div
-                className={`w-[60vw] max-h-[80vh] text-white overflow-y-auto flex ld:flex-col md:flex-row ${
-                    userDevice === "mobile" && "flex-col"
-                } gap-5`}
+                className={`w-[60vw] max-h-[80vh] text-white overflow-y-auto flex flex-col justify-center items-center gap-5`}
             >
                 <div
                     className={`space-y-6 overflow-hidden ${
@@ -81,13 +79,13 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                                     onClick={redirectToAuthor}
                                     className="hover:underline cursor-pointer flex items-center justify-center gap-1 mx-auto"
                                 >
-                                    <span>от {chatInfo.user.username}</span>
+                                    <span>от {chatInfo.user?.username}</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div
+                    {/* <div
                         className={`text-center ${selectedTheme.options.background} rounded-2xl p-6 border border-white/10`}
                     >
                         <h4 className="text-sm font-semibold mb-3 uppercase tracking-wide">
@@ -103,7 +101,7 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                                 </span>
                             ))}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
                 <div
                     className={`${selectedTheme.options.background} ${
@@ -114,7 +112,7 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                         Описание
                     </h4>
                     <p className="text-gray-300 leading-relaxed">
-                        {chatInfo.description}
+                        {chatInfo.publicDescription}
                     </p>
                 </div>
             </div>

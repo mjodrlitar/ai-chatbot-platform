@@ -11,9 +11,15 @@ export const userSlice = createSlice({
 	reducers: {
 		auth: (state, { payload }) => {
 			state.user = payload;
+			state.isAuth = true
+
+			console.log(state.isAuth)
 		},
 		logout: (state) => {
 			state.user = null;
+			state.isAuth = false
+
+			console.log(state.isAuth)
 		},
 
 		showAuth: (state, { payload }) => {

@@ -20,12 +20,12 @@ const Message = ({
     message,
     userDevice,
     setMessages,
-    send
+    send,
 }: {
     message: IMessage;
     userDevice: string;
     setMessages: React.Dispatch<React.SetStateAction<IMessage[]>>;
-    send:  (e: React.MouseEvent | React.KeyboardEvent) => Promise<void>
+    send: (e: React.MouseEvent | React.KeyboardEvent) => Promise<void>;
 }) => {
     const { selectedTheme } = useSelector((state: RootState) => state);
     const { deleteMessage } = useMessageService();
@@ -35,22 +35,25 @@ const Message = ({
     const [isCopied, setIsCopied] = useState(false);
     const dispatch = useDispatch();
 
-    async function handleDelete(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, message: IMessage) {
+    async function handleDelete(
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+        message: IMessage,
+    ) {
         e.preventDefault();
-        try {
-            if (message.status === "send") {
-                const response = await deleteMessage(message.id.toString());
 
-                if (!response) { //TODO 204
-                    throw new Error("Failed to delete message");
-                }
+        try {
+            const response = await deleteMessage(message.id);
+
+            if (!response) {
+                //TODO 204
+                throw new Error("Failed to delete message");
             }
 
             setMessages((prev) =>
                 prev.filter(
                     (mes) =>
-                        mes.id !== message.id &&
-                        mes.timestamp <= message.timestamp,
+                        mes.id !== response &&
+                        mes.createdAt <= message.createdAt,
                 ),
             );
         } catch (error) {
@@ -72,21 +75,21 @@ const Message = ({
         }, 3000);
     }
 
-	const messageRef = useRef<HTMLInputElement>(null)
+    const messageRef = useRef<HTMLInputElement>(null);
 
-	function openEditing() {
-		setIsEditing(true)
+    function openEditing() {
+        setIsEditing(true);
 
-		setTimeout(() => {
-			messageRef.current?.focus()
-		}, 0)
-	}
+        setTimeout(() => {
+            messageRef.current?.focus();
+        }, 0);
+    }
 
-	function closeEditing() {
-		setIsEditing(false)
+    function closeEditing() {
+        setIsEditing(false);
 
-		messageRef.current = null
-	}
+        messageRef.current = null;
+    }
 
     return (
         <motion.div
@@ -111,7 +114,7 @@ const Message = ({
                 {message.role === "user" && isEditing ? (
                     <>
                         <input
-							ref={messageRef}
+                            ref={messageRef}
                             type="text"
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
@@ -146,7 +149,7 @@ const Message = ({
                     <>
                         <p className="text-sm">{message.content}</p>
                         <p className="text-xs opacity-70 mt-1 text-right">
-                            {new Date(message.timestamp).toLocaleTimeString()}
+                            {`${new Date(message.createdAt).getHours()}:${new Date(message.createdAt).getMinutes()}:${new Date(message.createdAt).getSeconds()}`}
                         </p>
                         <div
                             className={`absolute bottom-[-5px] p-0 left-[-5px] w-5 h-5 rounded-full ${
@@ -191,21 +194,17 @@ const Message = ({
                                 />
                             </button>
                             {message.role === "user" && (
-                                
                                 <button
-                                className="p-[3px] hover:bg-gray-400 rounded-[5px]"
-                                        onClick={() =>
-                                            setShowDeleteConfirm(true)
-                                        }
-                                    >
-                                        <Image
-                                            src={deleteIcon}
-                                            alt="delete-icon"
-                                            width={20}
-                                            height={20}
-                                        />
-                                    </button>
-                                
+                                    className="p-[3px] hover:bg-gray-400 rounded-[5px]"
+                                    onClick={() => setShowDeleteConfirm(true)}
+                                >
+                                    <Image
+                                        src={deleteIcon}
+                                        alt="delete-icon"
+                                        width={20}
+                                        height={20}
+                                    />
+                                </button>
                             )}
                             {/* <button
                                 className="p-[3px] hover:bg-gray-400 rounded-[5px]"

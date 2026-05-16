@@ -192,7 +192,7 @@ const RightIcon = () => {
 			viewBox="0 -960 960 960"
 			width="24px"
 			fill="#FFFFFF"
-			className="rotate-[-45deg] cursor-pointer z-20 transform duration-350 ease-in-out min-w-[24px] min-h-[24px]"
+			className="-rotate-45 cursor-pointer z-20 transform duration-350 ease-in-out min-w-[24px] min-h-[24px]"
 		>
 			<path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
 		</svg>
@@ -207,7 +207,7 @@ const LeftIcon = () => {
 			viewBox="0 -960 960 960"
 			width="24px"
 			fill="#FFFFFF"
-			className="rotate-[-45deg] cursor-pointer z-20 group-hover:left-[-15%] transform duration-350 ease-in-out min-w-[24px] min-h-[24px]"
+			className="-rotate-45 cursor-pointer z-20 group-hover:left-[-15%] transform duration-350 ease-in-out min-w-[24px] min-h-[24px]"
 		>
 			<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
 		</svg>

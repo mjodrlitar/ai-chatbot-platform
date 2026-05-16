@@ -90,12 +90,12 @@ const UserPage = () => {
                                 />
                             </div>
                             <div>
-                                <p>{userInfo.name}</p>
+                                <p>{userInfo.username}</p>
                                 <p>{userInfo.email}</p>
                                 <p className="wrap-break-word">
                                     Создан:
                                     {new Date(
-                                        userInfo.createDate,
+                                        userInfo.createdAt,
                                     ).toLocaleDateString()}
                                 </p>
                             </div>

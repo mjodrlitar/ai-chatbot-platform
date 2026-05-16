@@ -14,6 +14,7 @@ export const themes = {
 					"bg-gradient-to-r from-[#7F6AAD] to-[#ac94b4]",
 				elementOpacity: "bg-white/10",
 				focusBorder: "focus:border-violet-500",
+				hoverBackground: "hover:bg-white hover:text-black"
 			},
 		},
 		red: {
@@ -28,6 +29,7 @@ export const themes = {
 					"bg-gradient-to-r from-[#b01633] to-[#7b0210]",
 				elementOpacity: "bg-white/10",
 				focusBorder: "focus:border-red-500",
+				hoverBackground: "hover:bg-white hover:text-black"
 			},
 		},
 	},

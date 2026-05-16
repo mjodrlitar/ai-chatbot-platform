@@ -1,6 +1,5 @@
 import { gqlRequest } from "./graphql_client";
 import { SEND_MESSAGE_MUTATION, DELETE_MESSAGE_MUTATION, EDIT_MESSAGE_MUTATION } from "./queries";
-import { createMockMessage, updateMockMessage, deleteMockMessage, getMockMessagesBySessionId } from "@/data/mock_db";
 
 export default function useMessageService() {
   const sendMessage = async (session: string, id: string, content: string) => {

@@ -2,12 +2,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useWindow } from "@/hooks/window";
-import { useParams, useRouter } from "next/navigation";
+import { redirect, useParams, useRouter } from "next/navigation";
 import useSessionService from "@/api/session_service";
 import Loading from "@/components/Loading";
 import { openMessage } from "@/store/slices/messageSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { IMessage } from "@/interfaces/chat";
+import { IChat, IMessage } from "@/interfaces/chat";
 import {
     infoIcon,
     leftIcon,
@@ -15,28 +15,22 @@ import {
     settingsIcon,
 } from "@/assets/images/images";
 import useMessageService from "@/api/message_service";
-import BotOptions from "@/components/chatPage/BotOptions";
-import GenerationSettings from "@/components/chatPage/GenerationSettings";
-import ChatList from "@/components/chatPage/ChatList";
 import BotInfo from "@/components/chatPage/BotInfo";
 import DeleteConfirm from "@/components/chatPage/DeleteConfirm";
 import Message from "@/components/chatPage/Message";
 import { motion } from "motion/react";
 import { RootState } from "@/store/store";
-import { IMockChat } from "@/data/mock_db";
+import Settings from "@/components/chatPage/Settings";
 
 const Chat = () => {
     const [showBotInfo, setShowBotInfo] = useState(false);
-    const [showChatList, setShowChatList] = useState(false);
     const [showBotOptions, setShowBotOptions] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-    const [showGenerationSettings, setShowGenerationSettings] = useState(false);
     const [messageInput, setMessageInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [botChats, setBotChats] = useState(null);
-    const [chatsLoading, setChatsLoading] = useState(false);
+    const [openSettings, setOpenSettings] = useState<boolean>(false)
 
     const { readSession } = useSessionService();
     const { sendMessage } = useMessageService();
@@ -45,9 +39,9 @@ const Chat = () => {
 
     const router = useRouter();
     const params = useParams();
-    const { selectedTheme } = useSelector((state: RootState) => state);
+    const { selectedTheme, user } = useSelector((state: RootState) => state);
 
-    const [chatInfo, setChatInfo] = useState<IMockChat>(null);
+    const [chatInfo, setChatInfo] = useState<IChat>(null);
 
     const windowWidth = useWindow();
     const [userDevice, setUserDevice] = useState(windowWidth);
@@ -58,19 +52,30 @@ const Chat = () => {
     }, [windowWidth]);
 
     useEffect(() => {
+        if(!messagesEndRef.current) return
+
         const timeout = setTimeout(() => {
             messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
             clearTimeout(timeout);
         }, 100);
+
+        return () => {
+            clearTimeout(timeout)
+        }
     }, [messages]);
 
     useEffect(() => {
+        if (!user.user) {
+            redirect("/")
+        }
         (async function () {
             if (!params.id) return;
             try {
                 setIsLoading(true);
 
-                const response = await readSession(params.id as string);
+                const userId = localStorage.getItem("userID")
+                const response = await readSession(params.id as string, userId);
+                console.log(response)
 
                 if (!response) {
                     throw new Error("Failed to get data");
@@ -109,10 +114,12 @@ const Chat = () => {
                 tempId,
                 contentToSend,
             );
+            console.log(response)
 
             if (!response) {
                 throw new Error("Failed to send message");
             }
+
 
             // 🔹 ЗАМЕНЯЕМ временное сообщение на серверное
             setMessages((prev) => {
@@ -149,7 +156,7 @@ const Chat = () => {
 
     if (isLoading) return <Loading />;
 
-    if (!chatInfo) return <h1>{"Не удалось загрузить чат :("}</h1>;
+    if (!chatInfo) return <h1 className={`m-auto ${selectedTheme.options.text}`}>{"Не удалось загрузить чат :("}</h1>;
 
     return (
         <div className={`flex flex-col h-full w-full relative`}>
@@ -179,7 +186,7 @@ const Chat = () => {
                                 />
                             </button>
                             <Image
-                                src={chatInfo.chatbot.avatar}
+                                src={chatInfo.chatbot.avatarURL}
                                 alt={chatInfo.chatbot.name}
                                 className="w-10 h-10 rounded-full object-cover"
                                 width={40}
@@ -200,7 +207,7 @@ const Chat = () => {
                         >
                             <button
                                 onClick={() =>
-                                    setShowBotOptions(!showBotOptions)
+                                    setOpenSettings(true)
                                 }
                                 className="p-2 rounded-lg bg-white/10 cursor-pointer hover:bg-white/20 transition-colors"
                             >
@@ -212,7 +219,7 @@ const Chat = () => {
                                 />
                             </button>
                             <button
-                                onClick={() => setShowBotInfo(!showBotInfo)}
+                                onClick={() => setShowBotInfo(true)}
                                 className="p-2 rounded-lg cursor-pointer bg-white/10 hover:bg-white/20 transition-colors"
                             >
                                 <Image
@@ -288,41 +295,16 @@ const Chat = () => {
                     </div>
                 </div>
             </div>
-            {showBotOptions && (
-                <BotOptions
-                    setShowBotOptions={setShowBotOptions}
-                    setBotChats={setBotChats}
-                    setChatsLoading={setChatsLoading}
-                    setShowGenerationSettings={setShowGenerationSettings}
-                    setShowChatList={setShowChatList}
-                    chatInfo={chatInfo}
-                />
-            )}
-
-            {showGenerationSettings && (
-                <GenerationSettings
-                    setShowGenerationSettings={setShowGenerationSettings}
-                    chatInfo={chatInfo}
-                    setChatInfo={setChatInfo}
-                />
-            )}
-
-            {showChatList && (
-                <ChatList
-                    setShowChatList={setShowChatList}
-                    chatInfo={chatInfo}
-                    botChats={botChats}
-                    chatsLoading={chatsLoading}
-                    setShowDeleteConfirm={setShowDeleteConfirm}
-                    // // createNewChat={createNewChat}
-                />
-            )}
 
             {showBotInfo && (
                 <BotInfo
                     setShowBotInfo={setShowBotInfo}
                     chatInfo={chatInfo.chatbot}
                 />
+            )}
+
+            {openSettings && (
+                <Settings setOpenSettings={setOpenSettings} />
             )}
 
             {showDeleteConfirm && (

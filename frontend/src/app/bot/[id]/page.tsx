@@ -53,6 +53,8 @@ const BotPage = () => {
                 setIsLoading(true);
                 const response = await readBot(params.id as string);
 
+                console.log("BOT: ", response)
+
                 if (!response) {
                     throw new Error("Failed to get bot");
                 }
@@ -111,17 +113,17 @@ const BotPage = () => {
                                 userDevice === "mobile" ? "w-full" : "w-[50%]"
                             } flex-col rounded-[10px] ${
                                 selectedTheme.options.middleground
-                            } ${selectedTheme.options.border} border-1`}
+                            } ${selectedTheme.options.border} border`}
                         >
                             <div>
-                                {bot.avatar &&
-                                    typeof bot.avatar === "string" && (
+                                {bot.avatarURL &&
+                                    typeof bot.avatarURL === "string" && (
                                         <Image
-                                            src={bot.avatar}
+                                            src={bot.avatarURL}
                                             alt="bot"
                                             width={200}
                                             height={200}
-                                            className="border-1 w-full border-amber-50 rounded-[10px]"
+                                            className="border w-full border-amber-50 rounded-[10px]"
                                         />
                                     )}
                             </div>
@@ -153,14 +155,14 @@ const BotPage = () => {
                         <div
                             className={`${userDevice === "mobile" ? "w-full" : "w-[50%] h-full overflow-y-scroll"} flex flex-col gap-5`}
                         >
-                            {bot.public_description && (
+                            {bot.publicDescription && (
                                 <div
                                     className={`flex justify-center flex-col border gap-y-5 rounded-[10px] p-5 ${
                                         selectedTheme.options.middleground
                                     } ${selectedTheme.options.border} border`}
                                 >
                                     <p className="text-2xl">Описание</p>
-                                    <p>{bot.public_description}</p>
+                                    <p>{bot.publicDescription}</p>
                                 </div>
                             )}
 							{bot.scenario && (
@@ -173,14 +175,14 @@ const BotPage = () => {
                                     <p>{bot.scenario}</p>
                                 </div>
                             )}
-							{bot.first_message && (
+							{bot.firstMessage && (
                                 <div
                                     className={`flex justify-center flex-col border gap-y-5 rounded-[10px] p-5 ${
                                         selectedTheme.options.middleground
                                     } ${selectedTheme.options.border} border`}
                                 >
                                     <p className="text-2xl">Первое сообщение</p>
-                                    <p>{bot.first_message}</p>
+                                    <p>{bot.firstMessage}</p>
                                 </div>
                             )}
                         </div>

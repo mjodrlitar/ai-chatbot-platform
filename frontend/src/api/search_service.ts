@@ -1,7 +1,6 @@
 import { ITag } from "@/interfaces/interfaces";
 import { gqlRequest } from "./graphql_client";
 import { SEARCH_BOTS_QUERY } from "./queries";
-import { searchMockBots } from "@/data/mock_db";
 
 export default function useSearchService() {
   const searchBots = async (

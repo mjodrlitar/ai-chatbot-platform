@@ -50,7 +50,6 @@ const PersonaSettings = ({
         try {
             setPersonaInfo({
                 ...personaInfo,
-                id: new Date(),
             });
 
             const userId = localStorage.getItem("userID")

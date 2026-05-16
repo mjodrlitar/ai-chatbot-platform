@@ -1,7 +1,6 @@
 import { gqlRequest } from "./graphql_client";
 import { GET_USER_QUERY, EDIT_USER_MUTATION, DELETE_USER_MUTATION } from "./queries";
 import { ACCESS_TOKEN, REFRESH_TOKEN } from "./consts";
-import { mockUser, getMockUserById, updateMockUser, deleteMockUser } from "@/data/mock_db";
 
 interface UserFields {
   username?: string;

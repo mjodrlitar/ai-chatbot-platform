@@ -22,7 +22,8 @@ const BotOptions = ({
 
 		try {
 			setChatsLoading(true);
-			const response = await readSessions();
+			const userId = localStorage.getItem("userID")
+			const response = await readSessions(userId);
 
 			if (!response) {
 				throw new Error("Failed to get chats");

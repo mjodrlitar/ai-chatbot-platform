@@ -6,7 +6,6 @@ import {
   DELETE_CHAT_MUTATION,
   EDIT_CHAT_MUTATION,
 } from "./queries";
-import { mockChats, createMockChat, getMockChatById, getMockChatsByBotId, deleteMockChat, getMockMessagesBySessionId, updateMockChat } from "@/data/mock_db";
 
 export default function useSessionService() {
   const createSession = async (persona_id: string, chatbot_id: string) => {

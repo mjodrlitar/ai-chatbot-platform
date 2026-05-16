@@ -21,10 +21,10 @@ const newBot: IBot = {
     name: "",
     chatname: "",
     description: "",
-    public_description: "",
+    publicDescription: "",
     scenario: "",
-    first_message: "",
-    avatar: "",
+    firstMessage: "",
+    avatarURL: "",
     tags: [],
 };
 
@@ -94,7 +94,7 @@ const NewBotSettings = ({
     function changeAvatar(e) {
         setBotInfo({
             ...botInfo,
-            avatar: e.target.value,
+            avatarURL: e.target.value,
         });
     }
 
@@ -353,11 +353,11 @@ const NewBotSettings = ({
                                         Публичное описание
                                     </label>
                                     <textarea
-                                        value={botInfo.public_description}
+                                        value={botInfo.publicDescription}
                                         onChange={(e) => {
                                             changeBot({
                                                 ...botInfo,
-                                                public_description:
+                                                publicDescription:
                                                     e.target.value,
                                             });
                                         }}
@@ -373,11 +373,11 @@ const NewBotSettings = ({
                                         Первое сообщение
                                     </label>
                                     <textarea
-                                        value={botInfo.first_message}
+                                        value={botInfo.firstMessage}
                                         onChange={(e) => {
                                             changeBot({
                                                 ...botInfo,
-                                                first_message: e.target.value,
+                                                firstMessage: e.target.value,
                                             });
                                         }}
                                         rows={4}

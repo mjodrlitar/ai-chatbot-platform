@@ -31,11 +31,13 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
     ) => {
         try {
             e.preventDefault();
+            const userId = localStorage.getItem("userID")
 
-            const sessionsResponse = await readSessions();
+            const sessionsResponse = await readSessions(userId);
             if (!sessionsResponse) {
                 throw new Error("Failed to get sessions");
             }
+            console.log("SESSIONS: ", sessionsResponse)
 
             const session = sessionsResponse.find(
                 (session) =>
@@ -57,7 +59,8 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                 }
             }
             setIsCreatingSession(false);
-        } catch {
+        } catch (error) {
+            console.error(error)
             dispatch(openMessage("Произошла ошибка"));
         }
     };
@@ -66,8 +69,10 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
         (async () => {
             try {
                 setLoadingPersonas(true);
+                const userId = localStorage.getItem("userID")
 
-                const response = await listPersonas();
+                const response = await listPersonas(userId);
+                console.log("PERSONAS: ", response)
 
                 if (!response) throw new Error("Failed to get list personas");
 
@@ -79,7 +84,7 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                 setLoadingPersonas(false);
             }
         })();
-    }, [listPersonas]);
+    }, []);
 
     return (
         <div className="absolute top-0 left-0 w-full h-full backdrop-blur-3xl z-50 flex justify-center">
@@ -111,7 +116,7 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                                 className={`${selectedTheme.options.middleground} hover:bg-gray-200 hover:text-black flex items-center gap-3 text-start border rounded-[10px] w-full p-5`}
                             >
                                 <Image
-                                    src={persona.avatar.toString()}
+                                    src={persona.avatarURL}
                                     alt="avatar"
                                     width={50}
                                     height={50}

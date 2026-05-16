@@ -12,7 +12,8 @@ export function useAuth() {
       email,
       password,
     });
-    console.log(result)
+    console.log("LOGIN: ", result)
+
     if (!result.loginUser?.token) throw new Error("No token in response");
     localStorage.setItem(ACCESS_TOKEN, result.loginUser.token);
     localStorage.setItem("userID", result.loginUser.user.id);

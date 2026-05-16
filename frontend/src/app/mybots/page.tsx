@@ -17,7 +17,7 @@ const newBot: IBot = {
     id: 0,
     name: "Новый бот",
     description: "Описание",
-    avatar: "https://via.placeholder.com/150",
+    avatarURL: "https://via.placeholder.com/150",
     tags: [],
 };
 

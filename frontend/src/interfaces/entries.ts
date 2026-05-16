@@ -23,11 +23,11 @@ export interface IBot {
 	name?: string;
 	chatname?: string;
 	description?: string;
-	public_description?: string;
-	first_message?: string;
+	publicDescription?: string;
+	firstMessage?: string;
 	scenario?: string;
 
-	avatarURL?: File | string | null;
+	avatarURL?: string | null;
 
 	is_public?: boolean | false;
 	hide_info?: boolean | false;
@@ -42,10 +42,10 @@ export interface IBot {
 }
 
 export interface IPersona {
-	id: Date | number;
+	id: number;
 	name?: string;
 	description?: string;
-	avatar?: File | string | null;
+	avatarURL?: string | null;
 }
 
 export interface ISelectedBot extends IBot {

@@ -22,6 +22,7 @@ import { logoutApi } from "@/api/token_service";
 import { useRouter } from "next/navigation";
 import { setTheme } from "@/store/slices/themeSlice";
 import { RootState } from "@/store/store";
+import { openMessage } from "@/store/slices/messageSlice";
 
 const Sidebar = () => {
     const windowWidth = useWindow();
@@ -64,6 +65,7 @@ const Sidebar = () => {
         logoutApi();
         dispatch(logout());
         router.replace("/");
+        dispatch(openMessage("Вы вышли из аккаунта"))
     }
 
     const router = useRouter();

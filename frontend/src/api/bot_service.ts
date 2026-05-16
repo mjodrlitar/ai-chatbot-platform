@@ -7,7 +7,6 @@ import {
   GET_BOTS_LIST_QUERY,
 } from "./queries";
 import { IBot } from "@/interfaces/entries";
-import { mockBots, getMockBotById, createMockBot, updateMockBot, deleteMockBot } from "@/data/mock_db";
 
 export default function useBotService() {
   const createBot = async (fields: IBot) => {
@@ -16,13 +15,13 @@ export default function useBotService() {
       fields: {
         id: fields.id ?? `bot-${Date.now()}`,
         name: fields.name,
-        publicDescription: fields.public_description ?? "",
-        avatarURL: fields.avatar ?? "",
+        publicDescription: fields.publicDescription ?? "",
+        avatarURL: fields.avatarURL ?? "",
         isPublic: fields.is_public ?? false,
         isHiddenInfo: fields.hide_info ?? false,
         localname: fields.name,
         description: fields.description,
-        firstMessage: fields.first_message,
+        firstMessage: fields.firstMessage,
         scenario: fields.scenario ?? "",
         tags: fields.tags ?? [],
       },
@@ -40,9 +39,9 @@ export default function useBotService() {
       fields: {
         id: pk,
         name: fields.name,
-        publicDescription: fields.public_description,
+        publicDescription: fields.publicDescription,
         description: fields.description,
-        firstMessage: fields.first_message,
+        firstMessage: fields.firstMessage,
         scenario: fields.scenario,
         isPublic: fields.is_public,
         isHiddenInfo: fields.hide_info,

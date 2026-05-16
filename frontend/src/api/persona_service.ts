@@ -7,18 +7,16 @@ import {
   DELETE_PERSONA_MUTATION,
 } from "./queries";
 import { IPersona } from "@/interfaces/entries";
-import { mockPersonas, getMockPersonaById, createMockPersona, updateMockPersona, deleteMockPersona } from "@/data/mock_db";
 
 export default function usePersonaService() {
   const createPersona = async (fields: Omit<IPersona, "id">, userId: string) => {
     console.log(fields)
     const result = await gqlRequest<any>(CREATE_PERSONA_MUTATION, {
       fields: {
-        id: fields.id ?? `persona-${Date.now()}`,
         belongsToID: userId,
         name: fields.name,
         description: fields.description,
-        avatarURL: fields.avatar ?? "",
+        avatarURL: fields.avatarURL ?? "",
       },
     });
     console.log(result)
@@ -42,7 +40,7 @@ export default function usePersonaService() {
         id: pk,
         name: fields.name,
         description: fields.description,
-        avatarURL: fields.avatar ?? "",
+        avatarURL: fields.avatarURL ?? "",
         belongsToID: userId
       },
     });
