@@ -53,9 +53,12 @@ const PersonaSettings = ({
                 id: new Date(),
             });
 
+            const userId = localStorage.getItem("userID")
+
             const response = await updatePersona(
                 personaInfo,
-                personaInfo.id.valueOf(),
+                personaInfo.id,
+                userId
             );
 
             if (!response) {
@@ -63,6 +66,7 @@ const PersonaSettings = ({
             }
 
             updatePersonasList();
+            setSelectedPersona(null)
             dispatch(openMessage("Информация о персоне обновлена!"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
@@ -93,11 +97,11 @@ const PersonaSettings = ({
 
     return (
         <div
-            className={`absolute inset-0 ${
+            className={`fixed inset-0 ${
                 userDevice === "mobile" ? "p-3" : "p-10"
             } backdrop-blur-3xl flex items-center justify-center`}
         >
-            <div className={`relative h-full`}>
+            <div className={`relative h-full flex justify-center items-center`}>
                 <div
                     className={`w-full h-fit relative ${selectedTheme.options.middleground} backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl`}
                 >

@@ -10,104 +10,50 @@ import { mockChats, createMockChat, getMockChatById, getMockChatsByBotId, delete
 
 export default function useSessionService() {
   const createSession = async (persona_id: string, chatbot_id: string) => {
-    // const result = await gqlRequest<any>(CREATE_NEW_CHAT_MUTATION, {
-    //   fields: {
-    //     id: `chat-${Date.now()}`,
-    //     chatname: "New Chat",
-    //     personaID: persona_id,
-    //     chatbotID: chatbot_id,
-    //   },
-    // });
-    // return result.createNewChat;
-    return createMockChat({
-      id: `chat-${Date.now()}`,
-      user_id: "user-1",
-      last_message: "",
-      chatbot: {
-        id: chatbot_id,
-        name: "New Bot",
-        chatname: "New Bot",
-        avatar: "https://via.placeholder.com/50/default",
-        public_description: "",
-        description: "",
-        scenario: "",
-        first_message: "",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        rate: 0,
-        hide_info: false,
-        is_public: true,
-        tags: [],
-        user: {
-          id: "user-1",
-          username: "demo_user",
-          date_joined: new Date().toISOString(),
-          avatar: "",
-          description: "",
-        },
+    const result = await gqlRequest<any>(CREATE_NEW_CHAT_MUTATION, {
+      fields: {
+        id: `chat-${Date.now()}`,
+        chatname: "New Chat",
+        personaID: persona_id,
+        chatbotID: chatbot_id,
       },
-      persona: {
-        id: persona_id,
-        name: "New Persona",
-        avatar: "https://via.placeholder.com/50/default",
-        description: "",
-      },
-      tokens: 1000,
-      temperature: 0.7,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
     });
+    return result.createNewChat;
   };
 
-  const readSessions = async () => {
-    // const result = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId: "user-1" });
-    // return result.getChatList;
-    return mockChats;
+  const readSessions = async (userId: string) => {
+    const result = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId });
+    return result.getChatList;
   };
 
-  const readBotSessions = async (id: string) => {
-    // const result = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId: "user-1" });
-    // return result.getChatList.filter((c: any) => c.chatbot.id === id);
-    return getMockChatsByBotId(id);
+  const readBotSessions = async (id: string, userId: string) => {
+    const result = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId });
+    return result.getChatList.filter((c: any) => c.chatbot.id === id);
   };
 
-  const readSession = async (session: string) => {
-    // const result = await gqlRequest<any>(GET_CHAT_MESSAGES_QUERY, { id: session });
-    // const chatResult = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId: "user-1" });
-    // const chatData = chatResult.getChatList.find((c: any) => c.id === session);
-    // return { session: chatData, messages: result.getChatMessages };
-    const chatData = getMockChatById(session);
-    const messages = getMockMessagesBySessionId(session);
-    return { session: chatData, messages };
+  const readSession = async (session: string, userId: string) => {
+    const result = await gqlRequest<any>(GET_CHAT_MESSAGES_QUERY, { id: session });
+    const chatResult = await gqlRequest<any>(GET_CHAT_LIST_QUERY, { userId });
+    const chatData = chatResult.getChatList.find((c: any) => c.id === session);
+    return { session: chatData, messages: result.getChatMessages };
   };
 
   const deleteSession = async (session_id: string) => {
-    // const result = await gqlRequest<any>(DELETE_CHAT_MUTATION, { id: session_id });
-    // return result.deleteChat;
-    return deleteMockChat(session_id);
+    const result = await gqlRequest<any>(DELETE_CHAT_MUTATION, { id: session_id });
+    return result.deleteChat;
   };
 
   const readMessages = async (session: string) => {
-    // const result = await gqlRequest<any>(GET_CHAT_MESSAGES_QUERY, { id: session });
-    // return result.getChatMessages;
-    return getMockMessagesBySessionId(session);
+    const result = await gqlRequest<any>(GET_CHAT_MESSAGES_QUERY, { id: session });
+    return result.getChatMessages;
   };
 
   const updateGenerationSettings = async (session: string, tokens?: number, temperature?: number) => {
-    // const result = await gqlRequest<any>(EDIT_CHAT_MUTATION, {
-    //   id: session,
-    //   fields: {},
-    // });
-    // return result.editChat;
-    const chat = getMockChatById(session);
-    if (chat) {
-      return updateMockChat({
-        ...chat,
-        tokens: tokens ?? chat.tokens,
-        temperature: temperature ?? chat.temperature,
-      });
-    }
-    return null;
+    const result = await gqlRequest<any>(EDIT_CHAT_MUTATION, {
+      id: session,
+      fields: {},
+    });
+    return result.editChat;
   };
 
   return {

@@ -28,7 +28,7 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
 
             <div className="relative h-[40%] bg-linear-to-br from-gray-900 via-purple-900/30 to-black flex items-center justify-center overflow-hidden">
                 <Image
-                    src={entity.avatar as string}
+                    src={entity.avatarURL as string}
                     alt="entity-avatar"
                     width={140}
                     height={140}
@@ -100,13 +100,6 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
             </div>
 
             <div className="relative flex flex-col gap-2 p-5 h-[60%] bg-linear-to-b from-transparent to-black/40">
-                {entity.name && (
-                    <div className="flex flex-col h-[20%] gap-2">
-                        <p className="text-xs font-medium text-purple-300/80 uppercase tracking-wider">
-                            {entity.name}
-                        </p>
-                    </div>
-                )}
                 {entity.description && (
                     <p className="text-sm text-gray-300/90 line-clamp-2 leading-relaxed mt-1 h-[50%] overflow-hidden">
                         {entity.description}

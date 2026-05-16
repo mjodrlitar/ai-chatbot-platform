@@ -36,11 +36,12 @@ const MyBotsPage = () => {
     async function getData() {
         setIsLoading(true);
         try {
-            const data = await listUserBots();
+            const userId = localStorage.getItem("userID")
+            const data = await listUserBots(userId);
             if (!data) {
                 throw new Error("Failed to get user bots");
             }
-
+            console.log(data)
             setMyBots(data);
         } catch (error) {
             setMyBots(null);

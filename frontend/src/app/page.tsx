@@ -50,8 +50,10 @@ export default function Home() {
                 selectedTags,
             );
 
+            console.log(data)
+
             setNext(data.next);
-            setBots(bots.concat(data.items)); //TODO
+            setBots(data.items); //TODO
         } catch (error) {
             console.error(error);
         } finally {
@@ -116,7 +118,7 @@ export default function Home() {
                 <h1 className="playpen text-4xl text-white">
                     Добро пожаловать
                     {user.user &&
-                        ", " + (user.user as Record<string, unknown>).name}
+                        ", " + (user.user as Record<string, unknown>).username}
                     !
                 </h1>
                 <form

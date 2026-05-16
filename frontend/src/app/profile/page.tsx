@@ -5,7 +5,7 @@ import DeleteConfirm from "@/components/DeleteConfirm";
 import { useWindow } from "@/hooks/window";
 import { IUser } from "@/interfaces/entries";
 import { openMessage } from "@/store/slices/messageSlice";
-import { logout } from "@/store/slices/userSlice";
+import { auth, logout } from "@/store/slices/userSlice";
 import { RootState } from "@/store/store";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -30,20 +30,20 @@ const ProfilePage = () => {
     const [isChange, setIsChange] = useState(false);
 
     async function getUserData() {
-        const userId = (user.user as Record<string, unknown> | null)?.id;
+        const userId = user.user.id;
         if (!user.user || !userId) return;
 
         setIsLoading(true);
         try {
             const response = await readUser(userId as string);
+            console.log(response);
 
             if (!response) {
                 throw new Error("Failed to get user data");
             }
 
-
             setInitialData(response);
-            setUserInfo(response)
+            setUserInfo(response);
         } catch (error) {
             console.error(error);
             dispatch(openMessage("Произошла ошибка при получении данных"));
@@ -54,7 +54,7 @@ const ProfilePage = () => {
 
     useEffect(() => {
         getUserData();
-    }, [user]);
+    }, []);
 
     useEffect(() => {
         setUserDevice(window);
@@ -65,7 +65,7 @@ const ProfilePage = () => {
         if (!userInfo) return;
         try {
             const response = await updateUser({
-                username: userInfo.name,
+                username: userInfo.username,
                 email: userInfo.email,
                 description: userInfo.description,
                 avatar: userInfo.image,
@@ -76,6 +76,7 @@ const ProfilePage = () => {
             }
 
             setInitialData(response);
+            dispatch(auth(userInfo))
         } catch {
             dispatch(openMessage("Произошла ошибка при обновлении профиля"));
         } finally {
@@ -154,10 +155,7 @@ const ProfilePage = () => {
                                         {userInfo.email}
                                     </p>
                                     <p className="text-white/60 text-sm">
-                                        Создан:{" "}
-                                        {new Date(
-                                            userInfo.createDate,
-                                        ).toLocaleDateString()}
+                                        Создан: {(userInfo.createdAt.slice(0, 10))}
                                     </p>
                                 </div>
                             </div>
@@ -222,11 +220,11 @@ const ProfilePage = () => {
                             </h3>
                             {isChange ? (
                                 <textarea
-                                    value={userInfo.name}
+                                    value={userInfo.username}
                                     onChange={(e) =>
                                         setUserInfo({
                                             ...userInfo,
-                                            name: e.target.value,
+                                            username: e.target.value,
                                         })
                                     }
                                     className={`w-full ${selectedTheme.options.elementBackground} backdrop-blur-sm text-white rounded-2xl p-4 focus:outline-none transition-all duration-500 min-h-[80px] resize-none border-2 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]`}
@@ -236,7 +234,7 @@ const ProfilePage = () => {
                                     className={`${selectedTheme.options.elementBackground} backdrop-blur-sm rounded-2xl p-4 min-h-[80px] border-2 border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]`}
                                 >
                                     <p className="text-white wrap-break-word bg-linear-to-r from-white to-white/70 bg-clip-text">
-                                        {userInfo.name}
+                                        {userInfo.username}
                                     </p>
                                 </div>
                             )}

@@ -12,6 +12,7 @@ function AuthClean() {
 export const verifyToken = async (token: string): Promise<boolean> => {
 	try {
 		const res = await axios.post(`${env_api}a/api-token/`, { token });
+		
 		return res.status === 200;
 	} catch {
 		return false;
@@ -38,9 +39,9 @@ export const refreshToken = async (): Promise<string | null> => {
 
 export const getValidAccessToken = async (): Promise<string | null> => {
 	const accessToken = localStorage.getItem(ACCESS_TOKEN);
+	return accessToken; //TODO token????
 	if (!accessToken) return null;
 	const isValid = await verifyToken(accessToken);
-	if (isValid) return accessToken;
 	return await refreshToken();
 };
 

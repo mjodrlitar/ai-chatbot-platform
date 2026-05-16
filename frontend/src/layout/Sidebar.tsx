@@ -244,7 +244,7 @@ const Sidebar = () => {
                                         <p
                                             className={`whitespace-nowrap overflow-x-hidden`}
                                         >
-                                            {user.user.name}
+                                            {user.user.username}
                                         </p>
                                     </button>
                                 </div>

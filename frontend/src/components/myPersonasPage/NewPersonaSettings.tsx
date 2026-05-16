@@ -52,12 +52,12 @@ const NewPersonaSettings = ({
     ) {
         e.preventDefault();
         try {
-            setPersonaInfo({
-                ...personaInfo,
-                id: new Date(),
-            });
 
-            const response = await createPersona(personaInfo);
+            const userId = localStorage.getItem("userID")
+
+            const response = await createPersona(personaInfo, userId);
+
+            console.log(response)
 
             if (!response) {
                 throw new Error("Failed to create persona");
@@ -86,7 +86,7 @@ const NewPersonaSettings = ({
                     <div className="flex items-center justify-between p-6 border-b border-white/10">
                         <div className="flex items-center gap-3">
                             <h1 className="text-xl font-bold text-white">
-                                {personaInfo.name}
+                                Новая персона
                             </h1>
                         </div>
                         <button

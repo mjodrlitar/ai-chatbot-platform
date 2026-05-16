@@ -52,7 +52,8 @@ const ChatInterface: React.FC = () => {
 		(async function getBots() {
 			try {
 				setIsLoading(true);
-				const response = await readSessions();
+				const userId = localStorage.getItem("userID")
+				const response = await readSessions(userId);
 
 				if (!response) {
 					throw new Error("Failed to get chats");

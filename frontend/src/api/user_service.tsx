@@ -13,47 +13,32 @@ interface UserFields {
 
 export default function useUserService() {
   const readUser = async (id: string) => {
-    // const result = await gqlRequest<any>(GET_USER_QUERY, { id });
-    // return result.getUser;
-    return getMockUserById(id);
+    const result = await gqlRequest<any>(GET_USER_QUERY, { id });
+    console.log(result)
+    return result.getUser;
   };
 
   const updateUser = async (fields: UserFields) => {
-    // const result = await gqlRequest<any>(EDIT_USER_MUTATION, {
-    //   fields: {
-    //     username: fields.username,
-    //     email: fields.email,
-    //     description: fields.description,
-    //   },
-    // });
-    // localStorage.setItem("username", result.editUser.username);
-    // localStorage.setItem("avatarUrl", result.editUser.avatarURL ?? "");
-    // return result.editUser;
-    const updated = updateMockUser({
-      name: fields.username,
-      email: fields.email,
-      description: fields.description,
+    const result = await gqlRequest<any>(EDIT_USER_MUTATION, {
+      fields: {
+        username: fields.username,
+        email: fields.email,
+        description: fields.description,
+      },
     });
-    localStorage.setItem("username", updated.name);
-    localStorage.setItem("avatarUrl", updated.image ?? "");
-    return updated;
+    localStorage.setItem("username", result.editUser.username);
+    localStorage.setItem("avatarUrl", result.editUser.avatarURL ?? "");
+    return result.editUser;
   };
 
   const deleteUser = async () => {
-    // const result = await gqlRequest<any>(DELETE_USER_MUTATION, { id: "user-1" });
-    // localStorage.removeItem(ACCESS_TOKEN);
-    // localStorage.removeItem(REFRESH_TOKEN);
-    // localStorage.removeItem("userID");
-    // localStorage.removeItem("username");
-    // localStorage.removeItem("avatarUrl");
-    // return result.deleteUser;
-    deleteMockUser();
+    const result = await gqlRequest<any>(DELETE_USER_MUTATION, { id: "user-1" });
     localStorage.removeItem(ACCESS_TOKEN);
     localStorage.removeItem(REFRESH_TOKEN);
     localStorage.removeItem("userID");
     localStorage.removeItem("username");
     localStorage.removeItem("avatarUrl");
-    return true;
+    return result.deleteUser;
   };
 
   return { readUser, updateUser, deleteUser };

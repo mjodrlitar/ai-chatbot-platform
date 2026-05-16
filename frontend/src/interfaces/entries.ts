@@ -2,13 +2,13 @@ import { Dispatch, SetStateAction } from "react";
 
 export interface IUser {
 	id: number | string;
-	name: string;
+	username: string;
 	email: string;
 	description: string;
 	image: string;
 	bots: IBot[];
 	personas: IPersona[];
-	createDate: Date;
+	createdAt: string;
 }
 export interface IBotUser {
 	id: string;
@@ -27,7 +27,7 @@ export interface IBot {
 	first_message?: string;
 	scenario?: string;
 
-	avatar?: File | string | null;
+	avatarURL?: File | string | null;
 
 	is_public?: boolean | false;
 	hide_info?: boolean | false;

@@ -13,9 +13,9 @@ export async function gqlRequest<T = any>(
 	variables?: Record<string, any>
 ): Promise<T> {
 	const token = await getValidAccessToken();
-	if (token) {
-		client.setHeader("Authorization", `Bearer ${token}`);
-	}
+	console.log(token)
+	
+	client.setHeader("Authorization", `Bearer ${token}`);
 	try {
 		return await client.request<T>(document, variables);
 	} catch (error: any) {

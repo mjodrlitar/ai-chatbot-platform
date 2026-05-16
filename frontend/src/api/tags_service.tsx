@@ -4,9 +4,8 @@ import { getMockPopularTags } from "@/data/mock_db";
 
 export default function useTagsService() {
   const getPopularTags = async (amount: number) => {
-    // const result = await gqlRequest<any>(GET_POPULAR_TAGS_QUERY, { amount });
-    // return result.getTagList;
-    return getMockPopularTags(amount);
+    const result = await gqlRequest<any>(GET_POPULAR_TAGS_QUERY, { amount });
+    return result.getTagList;
   };
 
   return { getPopularTags };

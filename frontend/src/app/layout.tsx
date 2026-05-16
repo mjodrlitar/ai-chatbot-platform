@@ -20,7 +20,7 @@ export default function RootLayout({
 		<html lang="en">
 			<RootProvider>
 				<body
-					className={`antialiased b min-h-[100vh] w-[100vw] overflow-x-hidden flex`}
+					className={`antialiased b min-h-screen w-screen overflow-x-hidden flex`}
 				>
 					<Wrapper>
 						<Sidebar />

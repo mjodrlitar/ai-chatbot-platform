@@ -11,69 +11,65 @@ import { mockBots, getMockBotById, createMockBot, updateMockBot, deleteMockBot }
 
 export default function useBotService() {
   const createBot = async (fields: IBot) => {
-    // const result = await gqlRequest<any>(CREATE_CHATBOT_MUTATION, {
-    //   fields: {
-    //     id: fields.id ?? `bot-${Date.now()}`,
-    //     name: fields.name,
-    //     publicDescription: fields.public_description ?? "",
-    //     avatarURL: fields.avatar ?? "",
-    //     isPublic: fields.is_public ?? false,
-    //     isHiddenInfo: fields.hide_info ?? false,
-    //     localname: fields.name,
-    //     description: fields.description,
-    //     firstMessage: fields.first_message,
-    //     scenario: fields.scenario ?? "",
-    //     tags: fields.tags ?? [],
-    //   },
-    // });
-    // return result.createChatbot;
-    return createMockBot(fields);
+    console.log("FIELDS: ", fields)
+    const result = await gqlRequest<any>(CREATE_CHATBOT_MUTATION, {
+      fields: {
+        id: fields.id ?? `bot-${Date.now()}`,
+        name: fields.name,
+        publicDescription: fields.public_description ?? "",
+        avatarURL: fields.avatar ?? "",
+        isPublic: fields.is_public ?? false,
+        isHiddenInfo: fields.hide_info ?? false,
+        localname: fields.name,
+        description: fields.description,
+        firstMessage: fields.first_message,
+        scenario: fields.scenario ?? "",
+        tags: fields.tags ?? [],
+      },
+    });
+    return result.createChatbot;
   };
 
   const readBot = async (pk: string) => {
-    // const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
-    // return result.getChatBot;
-    return getMockBotById(pk);
+    const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
+    return result.getChatBot;
   };
 
   const updateBot = async (fields: IBot, pk: string) => {
-    // const result = await gqlRequest<any>(EDIT_CHATBOT_MUTATION, {
-    //   fields: {
-    //     id: pk,
-    //     name: fields.name,
-    //     publicDescription: fields.public_description,
-    //     description: fields.description,
-    //     firstMessage: fields.first_message,
-    //     scenario: fields.scenario,
-    //     isPublic: fields.is_public,
-    //     isHiddenInfo: fields.hide_info,
-    //     tags: fields.tags,
-    //   },
-    // });
-    // return result.editChatbot;
-    return updateMockBot({ ...fields, id: pk });
+    const result = await gqlRequest<any>(EDIT_CHATBOT_MUTATION, {
+      fields: {
+        id: pk,
+        name: fields.name,
+        publicDescription: fields.public_description,
+        description: fields.description,
+        firstMessage: fields.first_message,
+        scenario: fields.scenario,
+        isPublic: fields.is_public,
+        isHiddenInfo: fields.hide_info,
+        tags: fields.tags,
+      },
+    });
+    return result.editChatbot;
   };
 
   const deleteBot = async (pk: string) => {
-    // const result = await gqlRequest<any>(DELETE_CHATBOT_MUTATION, { id: pk });
-    // return result.deleteChatbot;
-    return deleteMockBot(pk);
+    const result = await gqlRequest<any>(DELETE_CHATBOT_MUTATION, { id: pk });
+    return result.deleteChatbot;
   };
 
   const listBot = async (
     next: string,
     method: number = 1,
-    sort_by: number = 1
+    sort_by: number = 1,
+    userId: string
   ) => {
-    // const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: "user-1" });
-    // return result.getBotsList;
-    return mockBots;
+    const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: userId });
+    return result.getBotsList;
   };
 
-  const listUserBots = async () => {
-    // const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: "user-1" });
-    // return result.getBotsList;
-    return mockBots;
+  const listUserBots = async (userId: string) => {
+    const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: userId });
+    return result.getBotsList;
   };
 
   return { createBot, readBot, updateBot, deleteBot, listBot, listUserBots };

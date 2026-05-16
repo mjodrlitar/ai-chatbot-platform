@@ -25,7 +25,47 @@ const Auth = () => {
 	const [submitPassword, setSubmitPassword] = useState("");
 	const [loginEmail, setLoginEmail] = useState("");
 	const [loginPassword, setLoginPassword] = useState("");
+	
+	async function loginFunc(event: MouseEvent) {
+		try {
+			event.preventDefault();
+			const { isValidate, codeError } = loginValidation({
+				emailInput: loginEmail,
+				passwordInput: loginPassword,
+			});
 
+			if (!isValidate) {
+				setCodeErrors(codeError);
+				throw new Error("Invalid data");
+			}
+
+			const response = await login(loginEmail, loginPassword);
+			console.log(response)
+			if (response != 200) {
+				throw new Error("Login error");
+			}
+
+			const username = localStorage.getItem("username");
+			const userID = localStorage.getItem("userID");
+			const avatarUrl = localStorage.getItem("avatarUrl");
+
+			console.log(username, userID, avatarUrl)
+
+			dispatch(
+				auth({
+					id: userID,
+					username,
+					avatarUrl: avatarUrl,
+				}),
+				showAuth(false)
+			);
+
+			handleClose();
+		} catch (error) {
+			setAuthError("Пользователь не найден");
+			console.error(error);
+		}
+	}
 	async function registrationFunc(event: MouseEvent) {
 		try {
 			event.preventDefault();
@@ -47,14 +87,15 @@ const Auth = () => {
 				passwordInput
 			);
 
+			
 			if (response != "Успешно") {
 				setAuthError(
 					response === "-1" ? "Ошибка при регистрации" : response
 				);
 				throw new Error("Registration error");
 			}
-			await login(emailInput, passwordInput);
 
+			
 			const username = localStorage.getItem("username");
 			const userID = localStorage.getItem("userID");
 			const avatarUrl = localStorage.getItem("avatarUrl");
@@ -62,60 +103,22 @@ const Auth = () => {
 			dispatch(
 				auth({
 					id: userID,
-					name: username,
-					avatar: avatarUrl,
-				}),
-				showAuth(false)
-			);
-
-			await createPersona({
-				name: username,
-				description: `Привет, меня зовут ${username}`,
-			});
-			handleClose();
-		} catch (error) {
-			console.error(error);
-		}
-	}
-
-	async function loginFunc(event: MouseEvent) {
-		try {
-			event.preventDefault();
-			const { isValidate, codeError } = loginValidation({
-				emailInput: loginEmail,
-				passwordInput: loginPassword,
-			});
-
-			if (!isValidate) {
-				setCodeErrors(codeError);
-				throw new Error("Invalid data");
-			}
-
-			const response = await login(loginEmail, loginPassword);
-
-			if (response != 200) {
-				throw new Error("Login error");
-			}
-
-			const username = localStorage.getItem("username");
-			const userID = localStorage.getItem("userID");
-			const avatarUrl = localStorage.getItem("avatarUrl");
-
-			dispatch(
-				auth({
-					id: userID,
-					name: username,
+					username,
 					avatarUrl: avatarUrl,
 				}),
 				showAuth(false)
 			);
+			
 
-			handleClose();
+			await createPersona({
+				name: nameInput,
+				description: `Привет, меня зовут ${nameInput}`,
+			});
 		} catch (error) {
-			setAuthError("Пользователь не найден");
 			console.error(error);
 		}
 	}
+
 
 	function handleClose() {
 		dispatch(showAuth(false));

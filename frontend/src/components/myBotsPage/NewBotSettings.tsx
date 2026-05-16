@@ -75,11 +75,6 @@ const NewBotSettings = ({
     async function saveBot(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         e.preventDefault();
         try {
-            setBotInfo({
-                ...botInfo,
-                id: new Date().getTime(),
-            });
-
             const response = await createBot(botInfo);
 
             if (!response) {

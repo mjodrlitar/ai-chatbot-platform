@@ -9,25 +9,27 @@ interface TagsProps {
     setSelectedTags: Dispatch<SetStateAction<ITag[]>>;
 }
 
+//TODO починить теги
+
 const Tags = ({ selectedTags, setSelectedTags }: TagsProps) => {
     const { getPopularTags } = useTagsService();
     const dispatch = useDispatch();
     const [tagsList, setTags] = useState<ITag[]>([]);
 
-    useEffect(() => {
-        (async function getTags() {
-            try {
-                const response = await getPopularTags(10);
+    async function getTags() {
+        try {
+            const response = await getPopularTags(10);
 
-                if (!response) {
-                    throw new Error("Failed to get tags");
-                }
-                setTags(response);
-            } catch (error) {
-                dispatch(openMessage("Произошла ошибка при получении тегов"));
-                console.error(error);
+            if (!response) {
+                throw new Error("Failed to get tags");
             }
-        })();
+            setTags(response);
+        } catch (error) {
+            dispatch(openMessage("Произошла ошибка при получении тегов"));
+            console.error(error);
+        }
+    }
+    useEffect(() => {
     }, []);
     function addTag(tag: ITag) {
         setSelectedTags([...selectedTags, tag]);

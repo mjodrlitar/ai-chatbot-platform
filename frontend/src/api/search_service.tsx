@@ -13,15 +13,17 @@ export default function useSearchService() {
     method?: number,
     tags?: ITag[]
   ) => {
-    // const result = await gqlRequest<any>(SEARCH_BOTS_QUERY, {
-    //   filter: query ?? "",
-    //   pagination: {
-    //     offset: (page ?? 0) * (pageSize ?? 20),
-    //     limit: pageSize ?? 20,
-    //   },
-    // });
-    // return result.searchBots;
-    return searchMockBots({ query, page, pageSize, sortBy, method, tags });
+    const result = await gqlRequest<any>(SEARCH_BOTS_QUERY, {
+      filter: query ?? "",
+      pagination: {
+        offset: (page ?? 0) * (pageSize ?? 20),
+        limit: pageSize ?? 20,
+      },
+    });
+
+    console.log("RESULT: ", result)
+
+    return result.searchBots;
   };
 
   return { searchBots };

@@ -14,7 +14,7 @@ import Loading from "@/components/Loading";
 import Card from "@/components/Card";
 
 const MyPersonasPage = () => {
-    const { selectedTheme, userPersonas } = useSelector(
+    const { selectedTheme } = useSelector(
         (state: RootState) => state,
     );
     const { listPersonas } = usePersonaService();
@@ -30,8 +30,8 @@ const MyPersonasPage = () => {
     async function getData() {
         setIsLoading(true);
         try {
-            const data = await listPersonas();
-
+            const userId = localStorage.getItem("userID")
+            const data = await listPersonas(userId);
             setMyPersonas(data);
         } catch (error) {
             setMyPersonas(null);
@@ -42,12 +42,8 @@ const MyPersonasPage = () => {
     }
 
     useEffect(() => {
-        if (userPersonas.userPersonas) {
-            setMyPersonas(userPersonas.userPersonas);
-        } else {
-            getData();
-        }
-    }, [userPersonas.userPersonas]);
+        getData()
+    }, []);
 
     useEffect(() => {
         setUserDevice(windowWidth);
@@ -94,7 +90,7 @@ const MyPersonasPage = () => {
                         </motion.button>
 
                         {MyPersonas &&
-                            MyPersonas.length > 0 &&
+                            MyPersonas.length > 0 ?
                             MyPersonas.map((persona) => (
                                 <Card
                                     entity={persona}
@@ -102,7 +98,10 @@ const MyPersonasPage = () => {
                                     arg={persona}
                                     key={String(persona.id)}
                                 />
-                            ))}
+                            )) : <div className="flex flex-col justify-center items-center mt-10">
+                                <p>Похоже у вас нет персон :/</p>
+                                <p>Создайте персону для общения</p>
+                            </div>}
                     </div>
                 )}
             </div>

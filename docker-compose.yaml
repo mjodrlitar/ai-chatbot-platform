@@ -3,7 +3,7 @@ services:
     image: postgres:17
     container_name: db
     restart: always
-    env_file: .env.example
+    env_file: .env
     environment:
       POSTGRES_USER: ${PG_USERNAME}
       POSTGRES_DB: ${PG_DB}
@@ -63,7 +63,7 @@ services:
         - action: rebuild
           path: ./backend
           target: /app/server
-    env_file: .env.example
+    env_file: .env
     environment:
       POSTGRES_USER: ${PG_USERNAME}
       POSTGRES_DB: ${PG_DB}
