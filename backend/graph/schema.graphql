@@ -11,13 +11,18 @@ directive @isPublic on FIELD_DEFINITION # connected to bot
 scalar Upload # supported in go
 scalar Time # also supported in go
 
+type File {
+  id: ID!
+  link: String!
+}
+
 type User {
   id: ID! # uuid
   username: String!
   email: String!
 
   description: String # can be null
-  avatarURL: String  # frontend can handle default avatar
+  avatarURL: File  # frontend can handle default avatar
 
   chatbots: [Chatbot!]
   personas: [Persona!]
@@ -31,7 +36,7 @@ input UserFields {
   username: String
   email: String
   description: String
-  avatarURL: String  
+  avatarURL: Upload  
 }
 
 type AuthPayload {
@@ -58,6 +63,7 @@ input GenerationSettingsInput {
 type Provider {
   id: ID!
   belongsTo: User!
+  isSelected: Boolean!
   providerName: String
   apiKey: String
   modelName: String
@@ -75,6 +81,7 @@ type Provider {
 input ProviderInput {
   id: ID
   belongsToID: ID
+  isSelected: Boolean
   providerName: String
   apiKey: String
   modelName: String
@@ -95,7 +102,7 @@ type Chatbot {
   name: String!
   publicDescription: String
   belongsTo: User!
-  avatarURL: String
+  avatarURL: File
 
   tags: [Tag!]
 
@@ -124,7 +131,7 @@ input ChatbotFields {
   name: String!
   publicDescription: String
   belongsToID: ID
-  avatarURL: String
+  avatarURL: Upload
 
   tags: [String!]
 
@@ -147,7 +154,7 @@ type Persona {
   id: ID!
   name: String! # for generation
   description: String! # for generation
-  avatarURL: String
+  avatarURL: File
 
   belongsTo: User!
   createdAt: String!
@@ -159,7 +166,7 @@ input PersonaFields {
   belongsToID: ID!
   name: String
   description: String
-  avatarURL: String
+  avatarURL: Upload
 }
 
 type Message {

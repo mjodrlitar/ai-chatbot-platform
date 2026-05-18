@@ -950,6 +950,37 @@ func (r *mutationResolver) SendMessage(
 		return nil, gqlAPIError("BAD_USER_INPUT", "invalid chat id")
 	}
 
+	if r.AIClient == nil {
+		slog.Error("AIClient is nil")
+		panic("AIClient is nil")
+	}
+
+	var provider models.Provider
+	if err := r.DB.
+		WithContext(ctx).
+		Where("user_id = ?", caller.ID).
+		First(&provider).
+		Error; err != nil {
+
+		return nil, gqlAPIError(
+			"NOT_FOUND",
+			"user provider not found",
+		)
+	}
+
+	var genSettings models.GenerationSettings
+	if err := r.DB.
+		WithContext(ctx).
+		Where("user_id = ?", caller.ID).
+		First(&genSettings).
+		Error; err != nil {
+
+		return nil, gqlAPIError(
+			"NOT_FOUND",
+			"generation settings not found",
+		)
+	}
+
 	var chat models.Chat
 
 	err = r.DB.
@@ -992,10 +1023,7 @@ func (r *mutationResolver) SendMessage(
 			"content is required",
 		)
 	}
-
 	now := time.Now()
-
-	// user message
 	userMsg := models.Message{
 		ID:        uuid.New(),
 		Role:      "user",
@@ -1006,53 +1034,10 @@ func (r *mutationResolver) SendMessage(
 		UpdatedAt: now,
 	}
 
-	// save user message first
-	if err := r.DB.
-		WithContext(ctx).
-		Omit("Chat").
-		Create(&userMsg).
-		Error; err != nil {
-
-		slog.Error("save user message", "err", err)
-
-		return nil, gqlAPIError(
-			"INTERNAL_SERVER_ERROR",
-			"failed to save message",
-		)
-	}
-
 	// append into context
 	chat.Messages = append(chat.Messages, userMsg)
 
-	var provider models.Provider
-	if err := r.DB.
-		WithContext(ctx).
-		Where("user_id = ?", caller.ID).
-		First(&provider).
-		Error; err != nil {
-
-		return nil, gqlAPIError(
-			"NOT_FOUND",
-			"user provider not found",
-		)
-	}
-
-	var genSettings models.GenerationSettings
-	if err := r.DB.
-		WithContext(ctx).
-		Where("user_id = ?", caller.ID).
-		First(&genSettings).
-		Error; err != nil {
-
-		return nil, gqlAPIError(
-			"NOT_FOUND",
-			"generation settings not found",
-		)
-	}
-	if r.AIClient == nil {
-		slog.Error("AIClient is nil")
-		panic("AIClient is nil")
-	}
+	// user message
 	// grpc request
 	resp, err := middleware.SendRequest(
 		ctx,
@@ -1082,7 +1067,19 @@ func (r *mutationResolver) SendMessage(
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 	}
+	if err := r.DB.
+		WithContext(ctx).
+		Omit("Chat").
+		Create(&userMsg).
+		Error; err != nil {
 
+		slog.Error("save user message", "err", err)
+
+		return nil, gqlAPIError(
+			"INTERNAL_SERVER_ERROR",
+			"failed to save message",
+		)
+	}
 	if err := r.DB.
 		WithContext(ctx).
 		Omit("Chat").
