@@ -24,13 +24,12 @@ import Settings from "@/components/chatPage/Settings";
 
 const Chat = () => {
     const [showBotInfo, setShowBotInfo] = useState(false);
-    const [showBotOptions, setShowBotOptions] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [messageInput, setMessageInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [openSettings, setOpenSettings] = useState<boolean>(false)
+    const [openSettings, setOpenSettings] = useState<boolean>(false);
 
     const { readSession } = useSessionService();
     const { sendMessage } = useMessageService();
@@ -48,11 +47,15 @@ const Chat = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        console.log(messages)
+    }, [messages])
+
+    useEffect(() => {
         setUserDevice(windowWidth);
     }, [windowWidth]);
 
     useEffect(() => {
-        if(!messagesEndRef.current) return
+        if (!messagesEndRef.current) return;
 
         const timeout = setTimeout(() => {
             messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -60,22 +63,21 @@ const Chat = () => {
         }, 100);
 
         return () => {
-            clearTimeout(timeout)
-        }
+            clearTimeout(timeout);
+        };
     }, [messages]);
 
     useEffect(() => {
         if (!user.user) {
-            redirect("/")
+            redirect("/");
         }
         (async function () {
             if (!params.id) return;
             try {
                 setIsLoading(true);
 
-                const userId = localStorage.getItem("userID")
+                const userId = localStorage.getItem("userID");
                 const response = await readSession(params.id as string, userId);
-                console.log(response)
 
                 if (!response) {
                     throw new Error("Failed to get data");
@@ -98,6 +100,7 @@ const Chat = () => {
         e.preventDefault();
         if (!inputRef.current || !sendRef.current || !params.id) return;
         if (!messageInput.trim() || !chatInfo) return;
+        setMessageInput("");
 
         inputRef.current.disabled = true;
         sendRef.current.disabled = true;
@@ -105,8 +108,21 @@ const Chat = () => {
 
         const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         const contentToSend = messageInput;
+        const avatarURL = localStorage.getItem("avatarUrl");
 
-        setMessageInput("");
+        const message: IMessage = {
+            id: tempId,
+            session: params.id as string,
+            content: contentToSend,
+            role: "user",
+            avatar: avatarURL,
+            name: contentToSend,
+            eval_count: 1,
+            createdAt: new Date(Date.now()).toString(),
+            status: "pending",
+        };
+
+        setMessages((prev) => [...prev, message]);
 
         try {
             const response = await sendMessage(
@@ -114,34 +130,23 @@ const Chat = () => {
                 tempId,
                 contentToSend,
             );
-            console.log(response)
 
             if (!response) {
                 throw new Error("Failed to send message");
             }
 
-
-            // 🔹 ЗАМЕНЯЕМ временное сообщение на серверное
             setMessages((prev) => {
-                const tempIndex = prev.findIndex((m) => m.id === tempId);
+                const res = prev.map((m) => {
+                    if (m.id === tempId) m.status = "send";
+                    return m;
+                });
 
-                if (tempIndex === -1) {
-                    console.warn("Temp message not found, adding response");
-                    return [...prev, response];
-                }
-
-                const newMessages = [...prev];
-                newMessages[tempIndex] = {
-                    ...response,
-                    status: "send" as const,
-                };
-
-                return newMessages;
+                console.log(res);
+                return [...res, response];
             });
         } catch (error) {
             console.error("Send error:", error);
 
-            // Отмечаем временное сообщение как ошибочное
             setMessages((prev) =>
                 prev.map((m) =>
                     m.id === tempId ? { ...m, status: "error" as const } : m,
@@ -156,7 +161,12 @@ const Chat = () => {
 
     if (isLoading) return <Loading />;
 
-    if (!chatInfo) return <h1 className={`m-auto ${selectedTheme.options.text}`}>{"Не удалось загрузить чат :("}</h1>;
+    if (!chatInfo)
+        return (
+            <h1 className={`m-auto ${selectedTheme.options.text}`}>
+                {"Не удалось загрузить чат :("}
+            </h1>
+        );
 
     return (
         <div className={`flex flex-col h-full w-full relative`}>
@@ -206,9 +216,7 @@ const Chat = () => {
                             }`}
                         >
                             <button
-                                onClick={() =>
-                                    setOpenSettings(true)
-                                }
+                                onClick={() => setOpenSettings(true)}
                                 className="p-2 rounded-lg bg-white/10 cursor-pointer hover:bg-white/20 transition-colors"
                             >
                                 <Image
@@ -299,19 +307,16 @@ const Chat = () => {
             {showBotInfo && (
                 <BotInfo
                     setShowBotInfo={setShowBotInfo}
-                    chatInfo={chatInfo.chatbot}
+                    chatInfo={chatInfo}
                 />
             )}
 
-            {openSettings && (
-                <Settings setOpenSettings={setOpenSettings} />
-            )}
+            {openSettings && <Settings setOpenSettings={setOpenSettings} />}
 
             {showDeleteConfirm && (
                 <DeleteConfirm
                     setShowDeleteConfirm={setShowDeleteConfirm}
                     chatInfo={chatInfo}
-                    params={params}
                 />
             )}
         </div>

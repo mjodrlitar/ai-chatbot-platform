@@ -42,6 +42,7 @@ const Message = ({
         e.preventDefault();
 
         try {
+            console.log(message.id)
             const response = await deleteMessage(message.id);
 
             if (!response) {
@@ -53,7 +54,7 @@ const Message = ({
                 prev.filter(
                     (mes) =>
                         mes.id !== response &&
-                        mes.createdAt <= message.createdAt,
+                        mes.createdAt < message.createdAt,
                 ),
             );
         } catch (error) {

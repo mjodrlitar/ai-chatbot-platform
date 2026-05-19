@@ -234,9 +234,9 @@ const Sidebar = () => {
                                         onClick={(e) => redirect(e, "/profile")}
                                         className="max-w-full hover:bg-white hover:text-black flex grow items-center space-x-2 pr-2 rounded-xs"
                                     >
-                                        {user.user.avatarUrl && (
+                                        {user.user.avatarUrl.link && (
                                             <Image
-                                                src={user.user.avatarUrl}
+                                                src={user.user.avatarUrl.link}
                                                 alt="avatar"
                                                 width={50}
                                                 height={50}

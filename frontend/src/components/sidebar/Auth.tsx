@@ -96,6 +96,13 @@ const Auth = () => {
 			}
 
 			
+			const response2 = await login(emailInput, passwordInput)
+			console.log(response2)
+
+			if (response2 != 200) {
+				throw new Error("Login error");
+			}
+
 			const username = localStorage.getItem("username");
 			const userID = localStorage.getItem("userID");
 			const avatarUrl = localStorage.getItem("avatarUrl");
@@ -107,8 +114,6 @@ const Auth = () => {
 					avatarUrl: avatarUrl,
 				}),
 			);
-
-			dispatch(openMessage("Регистрация завершена"))
 
 			await createPersona({
 				name: nameInput,

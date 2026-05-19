@@ -1,12 +1,19 @@
 // GraphQL запросы и мутации для всех API сервисов
 
 // === Auth ===
+
+export const FILE_FIELDS = `
+	id
+	link
+`;
 export const AUTH_USER_FIELDS = `
 	id
 	username
 	email
 	description
-	avatarURL
+	avatarURL {
+		${FILE_FIELDS}
+	}
 	createdAt
 	updatedAt
 `;
@@ -49,7 +56,9 @@ export const CHATBOT_FIELDS = `
 	id
 	name
 	publicDescription
-	avatarURL
+	avatarURL {
+		${FILE_FIELDS}
+	}
 	isPublic
 	isHiddenInfo
 	localname
@@ -117,7 +126,9 @@ export const PERSONA_FIELDS = `
 	id
 	name
 	description
-	avatarURL
+	avatarURL {
+		${FILE_FIELDS}
+	}
 	createdAt
 	updatedAt
 `;
@@ -180,7 +191,9 @@ export const CHAT_FIELDS = `
 		id
 		name
 		publicDescription
-		avatarURL
+		avatarURL {
+			${FILE_FIELDS}
+		}
 		isPublic
 		createdAt
 		updatedAt
