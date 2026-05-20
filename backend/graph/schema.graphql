@@ -290,7 +290,7 @@ type Mutation {
   deleteChatbot(id: ID!): ID! 
     @hasAuthToken 
     @belongsTo
-  uploadChatBotAvatar(image: Upload!): Boolean!
+  uploadChatBotAvatar(id: ID!, image: Upload!): Boolean!
     @hasAuthToken
     @belongsTo
   
@@ -303,7 +303,7 @@ type Mutation {
   deletePersona(id: ID!): ID!
     @hasAuthToken
     @belongsTo
-  uploadPersonaAvatar(image: Upload): Boolean!
+  uploadPersonaAvatar(id: ID!, image: Upload!): Boolean!
     @hasAuthToken
     @belongsTo
   # chat mutations

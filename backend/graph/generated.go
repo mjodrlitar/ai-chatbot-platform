@@ -39,6 +39,9 @@ type ResolverRoot interface {
 	Query() QueryResolver
 	Tag() TagResolver
 	User() UserResolver
+	ChatbotFields() ChatbotFieldsResolver
+	PersonaFields() PersonaFieldsResolver
+	UserFields() UserFieldsResolver
 }
 
 type DirectiveRoot struct {
@@ -93,6 +96,11 @@ type ComplexityRoot struct {
 		Chatbot   func(childComplexity int) int
 	}
 
+	File struct {
+		ID   func(childComplexity int) int
+		Link func(childComplexity int) int
+	}
+
 	GenerationSettings struct {
 		BelongsTo    func(childComplexity int) int
 		ContextSize  func(childComplexity int) int
@@ -132,8 +140,8 @@ type ComplexityRoot struct {
 		LoginUser              func(childComplexity int, email string, password string) int
 		RegisterUser           func(childComplexity int, username string, email string, password string) int
 		SendMessage            func(childComplexity int, chatID string, messageContent models.MessageInput) int
-		UploadChatBotAvatar    func(childComplexity int, image graphql.Upload) int
-		UploadPersonaAvatar    func(childComplexity int, image *graphql.Upload) int
+		UploadChatBotAvatar    func(childComplexity int, id string, image graphql.Upload) int
+		UploadPersonaAvatar    func(childComplexity int, id string, image graphql.Upload) int
 		UploadUserAvatar       func(childComplexity int, image graphql.Upload) int
 	}
 
@@ -153,6 +161,7 @@ type ComplexityRoot struct {
 		BelongsTo       func(childComplexity int) int
 		CustomPrompt    func(childComplexity int) int
 		ID              func(childComplexity int) int
+		IsSelected      func(childComplexity int) int
 		ModelName       func(childComplexity int) int
 		ProviderName    func(childComplexity int) int
 		ReasoningEffort func(childComplexity int) int
@@ -198,6 +207,8 @@ type ChatResolver interface {
 type ChatbotResolver interface {
 	ID(ctx context.Context, obj *models.Chatbot) (string, error)
 
+	AvatarURL(ctx context.Context, obj *models.Chatbot) (*models.File, error)
+
 	SessionCount(ctx context.Context, obj *models.Chatbot) (int32, error)
 }
 type GenerationSettingsResolver interface {
@@ -221,11 +232,11 @@ type MutationResolver interface {
 	CreateChatbot(ctx context.Context, fields *models.ChatbotFields) (*models.Chatbot, error)
 	EditChatbot(ctx context.Context, fields *models.ChatbotFields) (*models.Chatbot, error)
 	DeleteChatbot(ctx context.Context, id string) (string, error)
-	UploadChatBotAvatar(ctx context.Context, image graphql.Upload) (bool, error)
+	UploadChatBotAvatar(ctx context.Context, id string, image graphql.Upload) (bool, error)
 	CreatePersona(ctx context.Context, fields *models.PersonaFields) (*models.Persona, error)
 	EditPersona(ctx context.Context, fields *models.PersonaFields) (*models.Persona, error)
 	DeletePersona(ctx context.Context, id string) (string, error)
-	UploadPersonaAvatar(ctx context.Context, image *graphql.Upload) (bool, error)
+	UploadPersonaAvatar(ctx context.Context, id string, image graphql.Upload) (bool, error)
 	CreateNewChat(ctx context.Context, fields *models.NewChat) (*models.Chat, error)
 	DeleteChat(ctx context.Context, id string) (string, error)
 	EditChat(ctx context.Context, id string, fields *models.NewChat) (*models.Chat, error)
@@ -240,6 +251,8 @@ type MutationResolver interface {
 }
 type PersonaResolver interface {
 	ID(ctx context.Context, obj *models.Persona) (string, error)
+
+	AvatarURL(ctx context.Context, obj *models.Persona) (*models.File, error)
 
 	CreatedAt(ctx context.Context, obj *models.Persona) (string, error)
 	UpdatedAt(ctx context.Context, obj *models.Persona) (string, error)
@@ -265,6 +278,18 @@ type TagResolver interface {
 }
 type UserResolver interface {
 	ID(ctx context.Context, obj *models.User) (string, error)
+
+	AvatarURL(ctx context.Context, obj *models.User) (*models.File, error)
+}
+
+type ChatbotFieldsResolver interface {
+	AvatarURL(ctx context.Context, obj *models.ChatbotFields, data *graphql.Upload) error
+}
+type PersonaFieldsResolver interface {
+	AvatarURL(ctx context.Context, obj *models.PersonaFields, data *graphql.Upload) error
+}
+type UserFieldsResolver interface {
+	AvatarURL(ctx context.Context, obj *models.UserFields, data *graphql.Upload) error
 }
 
 type executableSchema graphql.ExecutableSchemaState[ResolverRoot, DirectiveRoot, ComplexityRoot]
@@ -465,6 +490,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Favorite.Chatbot(childComplexity), true
+
+	case "File.id":
+		if e.ComplexityRoot.File.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.File.ID(childComplexity), true
+	case "File.link":
+		if e.ComplexityRoot.File.Link == nil {
+			break
+		}
+
+		return e.ComplexityRoot.File.Link(childComplexity), true
 
 	case "GenerationSettings.belongsTo":
 		if e.ComplexityRoot.GenerationSettings.BelongsTo == nil {
@@ -775,7 +813,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.UploadChatBotAvatar(childComplexity, args["image"].(graphql.Upload)), true
+		return e.ComplexityRoot.Mutation.UploadChatBotAvatar(childComplexity, args["id"].(string), args["image"].(graphql.Upload)), true
 	case "Mutation.uploadPersonaAvatar":
 		if e.ComplexityRoot.Mutation.UploadPersonaAvatar == nil {
 			break
@@ -786,7 +824,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.UploadPersonaAvatar(childComplexity, args["image"].(*graphql.Upload)), true
+		return e.ComplexityRoot.Mutation.UploadPersonaAvatar(childComplexity, args["id"].(string), args["image"].(graphql.Upload)), true
 	case "Mutation.uploadUserAvatar":
 		if e.ComplexityRoot.Mutation.UploadUserAvatar == nil {
 			break
@@ -872,6 +910,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Provider.ID(childComplexity), true
+	case "Provider.isSelected":
+		if e.ComplexityRoot.Provider.IsSelected == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Provider.IsSelected(childComplexity), true
 	case "Provider.modelName":
 		if e.ComplexityRoot.Provider.ModelName == nil {
 			break
@@ -1478,22 +1522,32 @@ func (ec *executionContext) field_Mutation_sendMessage_args(ctx context.Context,
 func (ec *executionContext) field_Mutation_uploadChatBotAvatar_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "image", ec.unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNID2string)
 	if err != nil {
 		return nil, err
 	}
-	args["image"] = arg0
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "image", ec.unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload)
+	if err != nil {
+		return nil, err
+	}
+	args["image"] = arg1
 	return args, nil
 }
 
 func (ec *executionContext) field_Mutation_uploadPersonaAvatar_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "image", ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload)
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id", ec.unmarshalNID2string)
 	if err != nil {
 		return nil, err
 	}
-	args["image"] = arg0
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "image", ec.unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload)
+	if err != nil {
+		return nil, err
+	}
+	args["image"] = arg1
 	return args, nil
 }
 
@@ -2189,10 +2243,10 @@ func (ec *executionContext) _Chatbot_avatarURL(ctx context.Context, field graphq
 		field,
 		ec.fieldContext_Chatbot_avatarURL,
 		func(ctx context.Context) (any, error) {
-			return obj.AvatarURL, nil
+			return ec.Resolvers.Chatbot().AvatarURL(ctx, obj)
 		},
 		nil,
-		ec.marshalOString2string,
+		ec.marshalOFile2ᚖserverᚋmodelsᚐFile,
 		true,
 		false,
 	)
@@ -2202,10 +2256,16 @@ func (ec *executionContext) fieldContext_Chatbot_avatarURL(_ context.Context, fi
 	fc = &graphql.FieldContext{
 		Object:     "Chatbot",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_File_id(ctx, field)
+			case "link":
+				return ec.fieldContext_File_link(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type File", field.Name)
 		},
 	}
 	return fc, nil
@@ -2766,6 +2826,64 @@ func (ec *executionContext) fieldContext_Favorite_belongsTo(_ context.Context, f
 				return ec.fieldContext_User_updatedAt(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _File_id(ctx context.Context, field graphql.CollectedField, obj *models.File) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_File_id,
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		ec.marshalNID2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_File_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "File",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _File_link(ctx context.Context, field graphql.CollectedField, obj *models.File) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_File_link,
+		func(ctx context.Context) (any, error) {
+			return obj.Link, nil
+		},
+		nil,
+		ec.marshalNString2string,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_File_link(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "File",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -3658,7 +3776,7 @@ func (ec *executionContext) _Mutation_uploadChatBotAvatar(ctx context.Context, f
 		ec.fieldContext_Mutation_uploadChatBotAvatar,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().UploadChatBotAvatar(ctx, fc.Args["image"].(graphql.Upload))
+			return ec.Resolvers.Mutation().UploadChatBotAvatar(ctx, fc.Args["id"].(string), fc.Args["image"].(graphql.Upload))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -3927,7 +4045,7 @@ func (ec *executionContext) _Mutation_uploadPersonaAvatar(ctx context.Context, f
 		ec.fieldContext_Mutation_uploadPersonaAvatar,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().UploadPersonaAvatar(ctx, fc.Args["image"].(*graphql.Upload))
+			return ec.Resolvers.Mutation().UploadPersonaAvatar(ctx, fc.Args["id"].(string), fc.Args["image"].(graphql.Upload))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -4601,6 +4719,8 @@ func (ec *executionContext) fieldContext_Mutation_addProvider(ctx context.Contex
 				return ec.fieldContext_Provider_id(ctx, field)
 			case "belongsTo":
 				return ec.fieldContext_Provider_belongsTo(ctx, field)
+			case "isSelected":
+				return ec.fieldContext_Provider_isSelected(ctx, field)
 			case "providerName":
 				return ec.fieldContext_Provider_providerName(ctx, field)
 			case "apiKey":
@@ -4682,6 +4802,8 @@ func (ec *executionContext) fieldContext_Mutation_editProvider(ctx context.Conte
 				return ec.fieldContext_Provider_id(ctx, field)
 			case "belongsTo":
 				return ec.fieldContext_Provider_belongsTo(ctx, field)
+			case "isSelected":
+				return ec.fieldContext_Provider_isSelected(ctx, field)
 			case "providerName":
 				return ec.fieldContext_Provider_providerName(ctx, field)
 			case "apiKey":
@@ -4869,10 +4991,10 @@ func (ec *executionContext) _Persona_avatarURL(ctx context.Context, field graphq
 		field,
 		ec.fieldContext_Persona_avatarURL,
 		func(ctx context.Context) (any, error) {
-			return obj.AvatarURL, nil
+			return ec.Resolvers.Persona().AvatarURL(ctx, obj)
 		},
 		nil,
-		ec.marshalOString2string,
+		ec.marshalOFile2ᚖserverᚋmodelsᚐFile,
 		true,
 		false,
 	)
@@ -4882,10 +5004,16 @@ func (ec *executionContext) fieldContext_Persona_avatarURL(_ context.Context, fi
 	fc = &graphql.FieldContext{
 		Object:     "Persona",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_File_id(ctx, field)
+			case "link":
+				return ec.fieldContext_File_link(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type File", field.Name)
 		},
 	}
 	return fc, nil
@@ -5075,6 +5203,35 @@ func (ec *executionContext) fieldContext_Provider_belongsTo(_ context.Context, f
 				return ec.fieldContext_User_updatedAt(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Provider_isSelected(ctx context.Context, field graphql.CollectedField, obj *models.Provider) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Provider_isSelected,
+		func(ctx context.Context) (any, error) {
+			return obj.IsSelected, nil
+		},
+		nil,
+		ec.marshalNBoolean2bool,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Provider_isSelected(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Provider",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
 		},
 	}
 	return fc, nil
@@ -6053,6 +6210,8 @@ func (ec *executionContext) fieldContext_Query_getProviderList(ctx context.Conte
 				return ec.fieldContext_Provider_id(ctx, field)
 			case "belongsTo":
 				return ec.fieldContext_Provider_belongsTo(ctx, field)
+			case "isSelected":
+				return ec.fieldContext_Provider_isSelected(ctx, field)
 			case "providerName":
 				return ec.fieldContext_Provider_providerName(ctx, field)
 			case "apiKey":
@@ -6134,6 +6293,8 @@ func (ec *executionContext) fieldContext_Query_getProvider(ctx context.Context, 
 				return ec.fieldContext_Provider_id(ctx, field)
 			case "belongsTo":
 				return ec.fieldContext_Provider_belongsTo(ctx, field)
+			case "isSelected":
+				return ec.fieldContext_Provider_isSelected(ctx, field)
 			case "providerName":
 				return ec.fieldContext_Provider_providerName(ctx, field)
 			case "apiKey":
@@ -6455,10 +6616,10 @@ func (ec *executionContext) _User_avatarURL(ctx context.Context, field graphql.C
 		field,
 		ec.fieldContext_User_avatarURL,
 		func(ctx context.Context) (any, error) {
-			return obj.AvatarURL, nil
+			return ec.Resolvers.User().AvatarURL(ctx, obj)
 		},
 		nil,
-		ec.marshalOString2string,
+		ec.marshalOFile2ᚖserverᚋmodelsᚐFile,
 		true,
 		false,
 	)
@@ -6468,10 +6629,16 @@ func (ec *executionContext) fieldContext_User_avatarURL(_ context.Context, field
 	fc = &graphql.FieldContext{
 		Object:     "User",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_File_id(ctx, field)
+			case "link":
+				return ec.fieldContext_File_link(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type File", field.Name)
 		},
 	}
 	return fc, nil
@@ -8178,11 +8345,13 @@ func (ec *executionContext) unmarshalInputChatbotFields(ctx context.Context, obj
 			it.BelongsToID = data
 		case "avatarURL":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatarURL"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.AvatarURL = data
+			if err = ec.Resolvers.ChatbotFields().AvatarURL(ctx, &it, data); err != nil {
+				return it, err
+			}
 		case "tags":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("tags"))
 			data, err := ec.unmarshalOString2ᚕᚖstringᚄ(ctx, v)
@@ -8462,11 +8631,13 @@ func (ec *executionContext) unmarshalInputPersonaFields(ctx context.Context, obj
 			it.Description = data
 		case "avatarURL":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatarURL"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.AvatarURL = data
+			if err = ec.Resolvers.PersonaFields().AvatarURL(ctx, &it, data); err != nil {
+				return it, err
+			}
 		}
 	}
 	return it, nil
@@ -8479,7 +8650,7 @@ func (ec *executionContext) unmarshalInputProviderInput(ctx context.Context, obj
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "belongsToID", "providerName", "apiKey", "modelName", "apiURL", "customPrompt", "setThink", "reasoningEffort"}
+	fieldsInOrder := [...]string{"id", "belongsToID", "isSelected", "providerName", "apiKey", "modelName", "apiURL", "customPrompt", "setThink", "reasoningEffort"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -8500,6 +8671,13 @@ func (ec *executionContext) unmarshalInputProviderInput(ctx context.Context, obj
 				return it, err
 			}
 			it.BelongsToID = data
+		case "isSelected":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isSelected"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.IsSelected = data
 		case "providerName":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("providerName"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
@@ -8591,11 +8769,13 @@ func (ec *executionContext) unmarshalInputUserFields(ctx context.Context, obj an
 			it.Description = data
 		case "avatarURL":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatarURL"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.AvatarURL = data
+			if err = ec.Resolvers.UserFields().AvatarURL(ctx, &it, data); err != nil {
+				return it, err
+			}
 		}
 	}
 	return it, nil
@@ -8810,7 +8990,38 @@ func (ec *executionContext) _Chatbot(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "avatarURL":
-			out.Values[i] = ec._Chatbot_avatarURL(ctx, field, obj)
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Chatbot_avatarURL(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "tags":
 			out.Values[i] = ec._Chatbot_tags(ctx, field, obj)
 		case "isPublic":
@@ -8969,6 +9180,50 @@ func (ec *executionContext) _Favorite(ctx context.Context, sel ast.SelectionSet,
 			}
 		case "belongsTo":
 			out.Values[i] = ec._Favorite_belongsTo(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var fileImplementors = []string{"File"}
+
+func (ec *executionContext) _File(ctx context.Context, sel ast.SelectionSet, obj *models.File) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fileImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("File")
+		case "id":
+			out.Values[i] = ec._File_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "link":
+			out.Values[i] = ec._File_link(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -9557,7 +9812,38 @@ func (ec *executionContext) _Persona(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "avatarURL":
-			out.Values[i] = ec._Persona_avatarURL(ctx, field, obj)
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Persona_avatarURL(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "belongsTo":
 			out.Values[i] = ec._Persona_belongsTo(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -9707,6 +9993,11 @@ func (ec *executionContext) _Provider(ctx context.Context, sel ast.SelectionSet,
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "belongsTo":
 			out.Values[i] = ec._Provider_belongsTo(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "isSelected":
+			out.Values[i] = ec._Provider_isSelected(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -10171,7 +10462,38 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		case "description":
 			out.Values[i] = ec._User_description(ctx, field, obj)
 		case "avatarURL":
-			out.Values[i] = ec._User_avatarURL(ctx, field, obj)
+			field := field
+
+			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._User_avatarURL(ctx, field, obj)
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "chatbots":
 			out.Values[i] = ec._User_chatbots(ctx, field, obj)
 		case "personas":
@@ -11148,6 +11470,13 @@ func (ec *executionContext) unmarshalOChatbotFields2ᚖserverᚋmodelsᚐChatbot
 	}
 	res, err := ec.unmarshalInputChatbotFields(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFile2ᚖserverᚋmodelsᚐFile(ctx context.Context, sel ast.SelectionSet, v *models.File) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._File(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOFloat2ᚖfloat64(ctx context.Context, v any) (*float64, error) {

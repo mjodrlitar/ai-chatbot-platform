@@ -18,6 +18,7 @@ type Provider struct {
 	CustomPrompt    string    `json:"customPrompt"`
 	SetThink        bool      `gorm:"not null" json:"setThink"`
 	ReasoningEffort string    `json:"reasoningEffort"`
+	IsSelected      bool      `gorm:"not null;default:false;index" json:"isSelected"`
 	CreatedAt       time.Time `json:"createdAt"`
 	UpdatedAt       time.Time `json:"updatedAt"`
 }
