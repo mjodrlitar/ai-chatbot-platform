@@ -110,9 +110,6 @@ const NewBotSettings = ({
                 >
                     <div className="flex items-center justify-between p-6 border-b border-white/10">
                         <div className="flex items-center gap-3">
-                            {/* <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-								<Edit3 className="w-6 h-6 text-white" />
-							</div> */}
                             <h1 className="text-2xl font-bold text-white">
                                 Создать нового бота
                             </h1>
@@ -125,7 +122,7 @@ const NewBotSettings = ({
                         </button>
                     </div>
                     <div className="p-6 h-[90%] w-full">
-                        <div className="grid lg:grid-cols-3 gap-6 h-full">
+                        <div className="grid lg:grid-cols-2 gap-6 h-full">
                             <div className="lg:col-span-1 space-y-6">
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
                                     <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-4 flex items-center gap-2">
@@ -235,7 +232,7 @@ const NewBotSettings = ({
                                         ))}
 
                                     {adding ? (
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-3">
                                             <input
                                                 type="text"
                                                 value={newTag}
@@ -252,13 +249,13 @@ const NewBotSettings = ({
                                             />
                                             <button
                                                 onClick={handleAdd}
-                                                className="px-3 py-1 bg-green-500 rounded text-white"
+                                                className={`px-3 py-1 rounded-sm ${selectedTheme.options.background} ${selectedTheme.options.border} border transition-transform duration-100 hover:scale-105`}
                                             >
                                                 OK
                                             </button>
                                             <button
                                                 onClick={() => setAdding(false)}
-                                                className="px-3 py-[6px] bg-gray-400 rounded text-white"
+                                                className={`px-3 py-1 rounded-sm ${selectedTheme.options.middleground} ${selectedTheme.options.border} border transition-transform duration-100 hover:scale-105`}
                                             >
                                                 <Image
                                                     src={closeIcon}
@@ -281,19 +278,15 @@ const NewBotSettings = ({
                                     )}
                                 </div>
                                 <div className="space-y-3">
-                                    {/* <button onClick={() => router.push(`/user/${bot.user.id}`)} className="w-full bg-white/10 hover:bg-white/15 text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 border border-white/10"}>
-										Чат
-									</button> */}
                                     <button
                                         onClick={(e) => saveBot(e)}
                                         className="w-full bg-white hover:bg-black text-black hover:text-white py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                                     >
-                                        {/* <Save className="w-5 h-5" /> */}
                                         Сохранить
                                     </button>
                                 </div>
                             </div>
-                            <div className="lg:col-span-2 space-y-6 h-fit">
+                            <div className="lg:col-span-1 space-y-6 h-fit">
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="block text-sm font-semibold text-white uppercase tracking-wide mb-3">
                                         Имя
@@ -331,7 +324,6 @@ const NewBotSettings = ({
                                 </div>
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Описание
                                     </label>
                                     <textarea
@@ -349,7 +341,6 @@ const NewBotSettings = ({
                                 </div>
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Публичное описание
                                     </label>
                                     <textarea
@@ -369,7 +360,6 @@ const NewBotSettings = ({
 
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-white uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Первое сообщение
                                     </label>
                                     <textarea

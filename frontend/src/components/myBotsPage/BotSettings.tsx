@@ -9,6 +9,8 @@ import useBotService from "@/api/bot_service";
 import { openMessage } from "@/store/slices/messageSlice";
 import DeleteConfirm from "../DeleteConfirm";
 import AvatarChange from "../AvatarChange";
+import { useRouter } from "next/navigation";
+import CreateSession from "../botPage/CreateSession";
 
 interface BotSettingsProps {
     initialBot: IBot;
@@ -24,10 +26,11 @@ const BotSettings = ({
     const windowWidth = useWindow();
     const [userDevice, setUserDevice] = useState(windowWidth);
     const { updateBot, deleteBot } = useBotService();
-
+    const router = useRouter()
     const [botInfo, setBotInfo] = useState(initialBot);
     const { selectedTheme } = useSelector((state: RootState) => state);
     const [isShowDelete, setShowDelete] = useState(false);
+    const [showRedirect, setShowRedirect] = useState(false)
 
     useEffect(() => {
         setBotInfo(initialBot);
@@ -113,9 +116,6 @@ const BotSettings = ({
                 >
                     <div className="flex items-center justify-between p-6 border-b border-white/10">
                         <div className="flex items-center gap-3">
-                            {/* <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-								<Edit3 className="w-6 h-6 text-white" />
-							</div> */}
                             <h1 className="text-2xl font-bold text-white">
                                 {botInfo.name}
                             </h1>
@@ -292,14 +292,16 @@ const BotSettings = ({
                                 </div>
 
                                 <div className="space-y-3">
-                                    {/* <button onClick={() => router.push(`/user/${bot.user.id}`)} className="w-full bg-white/10 hover:bg-white/15 text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 border border-white/10"}>
-										Чат
-									</button> */}
+                                   <button
+                                        onClick={() => setShowRedirect(true)}
+                                        className={`w-full py-3 ${selectedTheme.options.hoverBackground} ${selectedTheme.options.text} ${selectedTheme.options.elementBackground} rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2`}
+                                    >
+                                        Чат
+                                    </button>
                                     <button
                                         onClick={(e) => updateBotFunc(e)}
-                                        className="w-full bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                                        className={`w-full py-3 ${selectedTheme.options.hoverBackground} ${selectedTheme.options.text} ${selectedTheme.options.elementBackground} rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2`}
                                     >
-                                        {/* <Save className="w-5 h-5" /> */}
                                         Сохранить
                                     </button>
 
@@ -307,7 +309,6 @@ const BotSettings = ({
                                         onClick={() => setShowDelete(true)}
                                         className="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 border border-red-500/30"
                                     >
-                                        {/* <Trash2 className="w-5 h-5" /> */}
                                         Удалить
                                     </button>
                                 </div>
@@ -333,7 +334,6 @@ const BotSettings = ({
                                 </div>
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Описание
                                     </label>
                                     <textarea
@@ -352,7 +352,6 @@ const BotSettings = ({
 
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Публичное описание
                                     </label>
                                     <textarea
@@ -372,7 +371,6 @@ const BotSettings = ({
 
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Сценарий
                                     </label>
                                     <textarea
@@ -390,7 +388,6 @@ const BotSettings = ({
                                 </div>
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Первое сообщение
                                     </label>
                                     <textarea
@@ -418,6 +415,9 @@ const BotSettings = ({
                     entity={botInfo.name}
                     del={deleteBotFunc}
                 />
+            )}
+            {showRedirect && (
+                <CreateSession botID={botInfo.id} setIsCreatingSession={setShowRedirect} />
             )}
         </div>
     );

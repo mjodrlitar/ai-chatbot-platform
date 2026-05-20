@@ -1,4 +1,3 @@
-import { cancelIcon } from "@/assets/images/images";
 import { useWindow } from "@/hooks/window";
 import { showAuth } from "@/store/slices/userSlice";
 import { RootState } from "@/store/store";
@@ -6,7 +5,6 @@ import Image from "next/image";
 import { useRouter} from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import DeleteConfirm from "./DeleteConfirm";
 import useSessionService from "@/api/session_service";
 import { openMessage } from "@/store/slices/messageSlice";
 import { removeChat } from "@/store/slices/chatsSlice";
@@ -58,12 +56,10 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
     return (
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 w-full">
             <div
-                className={`w-[60vw] h-[80vh] text-white overflow-y-auto flex justify-center items-center gap-5`}
+                className={`w-[1000px] h-[80vh] text-white overflow-y-auto flex flex-col lg:flex-row justify-center items-center gap-5`}
             >
                 <div
-                    className={`space-y-6 overflow-hidden h-full ${
-                        userDevice === "mobile" ? "w-full" : "w-[50%]"
-                    }`}
+                    className={`space-y-6 overflow-hidden h-full w-full lg:w-[50%]`}
                 >
                     <div
                         className={`flex h-full flex-col justify-between items-center ${selectedTheme.options.middleground}  rounded-2xl p-10 border border-white/10`}
@@ -97,9 +93,7 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                     </div>
                 </div>
                 <div
-                    className={`${selectedTheme.options.middleground} h-full ${
-                        userDevice === "mobile" ? "w-full" : "w-[50%]"
-                    } rounded-2xl p-10 border border-white/10`}
+                    className={`${selectedTheme.options.middleground} h-full w-full lg:w-[50%] rounded-2xl p-10 border border-white/10`}
                 >
                     <h4 className="text-sm font-semibold mb-2 uppercase tracking-wide">
                         Описание

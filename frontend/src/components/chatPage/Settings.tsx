@@ -61,7 +61,7 @@ export default function Settings({ setOpenSettings }: ISettingsProps) {
     return (
         <div className="w-full h-full flex items-center justify-center backdrop-blur-2xl fixed top-0 left-0">
             <div
-                className={`relative flex flex-col gap-10 p-10 items-center min-w-[300px] min-h-[400px] w-[30vw] h-fit ${selectedTheme.options.middleground} ${selectedTheme.options.border} ${selectedTheme.options.text} rounded-xl`}
+                className={`relative flex flex-col gap-10 p-10 items-center w-[90vw] md:w-[60vw] max-w-[600px] min-h-[400px] h-fit ${selectedTheme.options.middleground} ${selectedTheme.options.border} ${selectedTheme.options.text} rounded-xl`}
             >
                 <h1>Настройки чата</h1>
                 <div className="flex gap-3 w-full justify-evenly items-center">

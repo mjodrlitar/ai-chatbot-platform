@@ -15,7 +15,7 @@ import { useSelector } from "react-redux";
 
 const ProfilePage = () => {
     const window = useWindow();
-    const [, setUserDevice] = useState(window);
+    const [userDevice, setUserDevice] = useState(window);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -76,7 +76,7 @@ const ProfilePage = () => {
             }
 
             setInitialData(response);
-            dispatch(auth(userInfo))
+            dispatch(auth(userInfo));
         } catch {
             dispatch(openMessage("Произошла ошибка при обновлении профиля"));
         } finally {
@@ -127,8 +127,10 @@ const ProfilePage = () => {
                     </h1>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_3fr] md:grid-cols-1 gap-6 w-full h-full">
-                    <div className="lg:col-span-2 space-y-6 min-w-fit">
+                <div
+                    className={`grid grid-cols-1 lg:grid-cols-[1fr_1fr_3fr] md:grid-cols-1 gap-6 w-full`}
+                >
+                    <div className="lg:col-span-2 space-y-6 min-w-fit h-fit">
                         <div
                             className={`${selectedTheme.options.middleground} backdrop-blur-sm rounded-3xl p-6 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-100 border-2 border-white/30 hover:border-4 hover:border-white group custom-border-card`}
                         >
@@ -155,7 +157,8 @@ const ProfilePage = () => {
                                         {userInfo.email}
                                     </p>
                                     <p className="text-white/60 text-sm">
-                                        Создан: {(userInfo.createdAt.slice(0, 10))}
+                                        Создан:{" "}
+                                        {userInfo.createdAt.slice(0, 10)}
                                     </p>
                                 </div>
                             </div>
@@ -241,7 +244,7 @@ const ProfilePage = () => {
                         </div>
                     </div>
 
-                    <div className="lg:col-span-1 w-full grow">
+                    <div className="lg:col-span-1 w-full grow h-fit">
                         <div
                             className={`${selectedTheme.options.middleground} backdrop-blur-sm rounded-3xl p-6 h-full shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_40px_rgba(255,255,255,0.3)] transition-all duration-100 border-2 border-white/30 hover:border-4 hover:border-white group custom-border-card`}
                         >
@@ -250,6 +253,7 @@ const ProfilePage = () => {
                             </h3>
                             {isChange ? (
                                 <textarea
+                                    placeholder="Придумайте описание"
                                     onChange={(e) =>
                                         setUserInfo({
                                             ...userInfo,

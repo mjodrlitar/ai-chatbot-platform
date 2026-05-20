@@ -178,8 +178,8 @@ const Chat = () => {
                 <div
                     className={`bg-black/20 backdrop-blur-xl border-b border-white/10 py-4 ${
                         userDevice === "mobile"
-                            ? "px-[10px]"
-                            : "px-20 rounded-full"
+                            ? ""
+                            : "px-20 rounded-b-full"
                     }`}
                 >
                     <div className={`flex items-center justify-between`}>

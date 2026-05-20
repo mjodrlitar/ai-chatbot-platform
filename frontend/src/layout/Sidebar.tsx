@@ -65,11 +65,14 @@ const Sidebar = () => {
         logoutApi();
         dispatch(logout());
         router.replace("/");
-        dispatch(openMessage("Вы вышли из аккаунта"))
+        dispatch(openMessage("Вы вышли из аккаунта"));
     }
 
     const router = useRouter();
-    function redirect(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, href: string) {
+    function redirect(
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+        href: string,
+    ) {
         e.preventDefault();
         if (!user.user) {
             dispatch(showAuth(true));
@@ -79,7 +82,10 @@ const Sidebar = () => {
         checkDevice(e, href);
     }
 
-    function checkDevice(e: React.MouseEvent<HTMLButtonElement, MouseEvent>, href: string) {
+    function checkDevice(
+        e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+        href: string,
+    ) {
         e.preventDefault();
         if (userDevice === "mobile") {
             setCollapse(true);
@@ -111,7 +117,7 @@ const Sidebar = () => {
                                 padding: 0,
                             }
                           : {
-                                width: "15rem",
+                                width: "18rem",
                             }
                 }
             >
