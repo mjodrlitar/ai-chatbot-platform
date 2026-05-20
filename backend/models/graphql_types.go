@@ -63,6 +63,7 @@ type PersonaFields struct {
 type ProviderInput struct {
 	ID              string  `json:"id"`
 	BelongsToID     *string `json:"belongsToID,omitempty"`
+	IsSelected      *bool   `json:"isSelected,omitempty"`
 	ProviderName    *string `json:"providerName,omitempty"`
 	APIKey          *string `json:"apiKey,omitempty"`
 	ModelName       *string `json:"modelName,omitempty"`

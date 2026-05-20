@@ -2,6 +2,11 @@
 
 package models
 
+type File struct {
+	ID   string `json:"id"`
+	Link string `json:"link"`
+}
+
 type Mutation struct {
 }
 

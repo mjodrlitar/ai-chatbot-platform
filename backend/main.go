@@ -77,6 +77,11 @@ func main() {
 	srv.AddTransport(transport.Options{})
 	srv.AddTransport(transport.GET{})
 	srv.AddTransport(transport.POST{})
+	// Required for graphql.Upload (multipart/form-data from the browser).
+	srv.AddTransport(transport.MultipartForm{
+		MaxUploadSize: 10 << 20, // 10 MiB
+		MaxMemory:     32 << 20,
+	})
 
 	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
 
@@ -87,6 +92,10 @@ func main() {
 
 	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
 	http.Handle("/query", withCORS(middleware.GraphQLAuthMiddleware(srv)))
+	http.Handle(graph.AvatarsStaticURLPrefix(), http.StripPrefix(
+		graph.AvatarsStaticURLPrefix(),
+		http.FileServer(http.Dir(graph.AvatarsStaticDir())),
+	))
 
 	server := &http.Server{
 		Addr:         ":" + graphQLPort,
