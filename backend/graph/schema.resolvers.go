@@ -15,49 +15,12 @@ import (
 	"server/utils"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/alexedwards/argon2id"
 	"github.com/google/uuid"
-	"github.com/vektah/gqlparser/v2/gqlerror"
 	"gorm.io/gorm"
 )
-
-func gqlAPIError(code, message string) error {
-	return &gqlerror.Error{
-		Message: message,
-		Extensions: map[string]any{
-			"code": code,
-		},
-	}
-}
-func loadAuthUser(ctx context.Context, db *gorm.DB) (*models.User, error) {
-	auth, ok := middleware.AuthFromContext(ctx)
-	if !ok || auth.Err != nil || auth.Email == "" {
-		return nil, gqlAPIError("UNAUTHORIZED", "Authentication required")
-	}
-	email := strings.ToLower(strings.TrimSpace(auth.Email))
-	var u models.User
-	if err := db.WithContext(ctx).Where("email = ?", email).First(&u).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, gqlAPIError("UNAUTHORIZED", "User not found")
-		}
-		slog.Error("load auth user", "err", err)
-		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to load user")
-	}
-	return &u, nil
-}
-func messageTokenSize(content string) uint16 {
-	n := utf8.RuneCountInString(content)
-	if n <= 0 {
-		return 1
-	}
-	if n > 65535 {
-		return 65535
-	}
-	return uint16(n)
-}
 
 // ID is the resolver for the id field.
 func (r *chatResolver) ID(ctx context.Context, obj *models.Chat) (string, error) {
@@ -67,6 +30,11 @@ func (r *chatResolver) ID(ctx context.Context, obj *models.Chat) (string, error)
 // ID is the resolver for the id field.
 func (r *chatbotResolver) ID(ctx context.Context, obj *models.Chatbot) (string, error) {
 	return obj.ID.String(), nil
+}
+
+// AvatarURL is the resolver for the avatarURL field.
+func (r *chatbotResolver) AvatarURL(ctx context.Context, obj *models.Chatbot) (*models.File, error) {
+	return avatarFileFromPath(obj.AvatarURL), nil
 }
 
 // SessionCount is the resolver for the sessionCount field.
@@ -301,7 +269,21 @@ func (r *mutationResolver) DeleteUser(ctx context.Context, id string) (string, e
 
 // UploadUserAvatar is the resolver for the uploadUserAvatar field.
 func (r *mutationResolver) UploadUserAvatar(ctx context.Context, image graphql.Upload) (bool, error) {
-	panic(fmt.Errorf("not implemented: UploadUserAvatar - uploadUserAvatar"))
+	caller, err := loadAuthUser(ctx, r.DB)
+	if err != nil {
+		return false, err
+	}
+	path, err := saveAvatarUpload(image, "user", caller.ID)
+	if err != nil {
+		return false, err
+	}
+	if err := r.DB.WithContext(ctx).Model(&models.User{}).
+		Where("id = ?", caller.ID).
+		Update("avatar_url", path).Error; err != nil {
+		slog.Error("upload user avatar", "err", err)
+		return false, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to save avatar")
+	}
+	return true, nil
 }
 
 // CreateChatbot is the resolver for the createChatbot field.
@@ -580,8 +562,22 @@ func (r *mutationResolver) DeleteChatbot(ctx context.Context, id string) (string
 }
 
 // UploadChatBotAvatar is the resolver for the uploadChatBotAvatar field.
-func (r *mutationResolver) UploadChatBotAvatar(ctx context.Context, image graphql.Upload) (bool, error) {
-	panic(fmt.Errorf("not implemented: UploadChatBotAvatar - uploadChatBotAvatar"))
+func (r *mutationResolver) UploadChatBotAvatar(ctx context.Context, id string, image graphql.Upload) (bool, error) {
+	botID, err := uuid.Parse(strings.TrimSpace(id))
+	if err != nil {
+		return false, gqlAPIError("BAD_USER_INPUT", "invalid chatbot id")
+	}
+	path, err := saveAvatarUpload(image, "chatbot", botID)
+	if err != nil {
+		return false, err
+	}
+	if err := r.DB.WithContext(ctx).Model(&models.Chatbot{}).
+		Where("id = ?", botID).
+		Update("avatar_url", path).Error; err != nil {
+		slog.Error("upload chatbot avatar", "err", err)
+		return false, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to save avatar")
+	}
+	return true, nil
 }
 
 // CreatePersona is the resolver for the createPersona field.
@@ -713,8 +709,22 @@ func (r *mutationResolver) DeletePersona(ctx context.Context, id string) (string
 }
 
 // UploadPersonaAvatar is the resolver for the uploadPersonaAvatar field.
-func (r *mutationResolver) UploadPersonaAvatar(ctx context.Context, image *graphql.Upload) (bool, error) {
-	panic(fmt.Errorf("not implemented: UploadPersonaAvatar - uploadPersonaAvatar"))
+func (r *mutationResolver) UploadPersonaAvatar(ctx context.Context, id string, image graphql.Upload) (bool, error) {
+	personaID, err := uuid.Parse(strings.TrimSpace(id))
+	if err != nil {
+		return false, gqlAPIError("BAD_USER_INPUT", "invalid persona id")
+	}
+	path, err := saveAvatarUpload(image, "persona", personaID)
+	if err != nil {
+		return false, err
+	}
+	if err := r.DB.WithContext(ctx).Model(&models.Persona{}).
+		Where("id = ?", personaID).
+		Update("avatar_url", path).Error; err != nil {
+		slog.Error("upload persona avatar", "err", err)
+		return false, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to save avatar")
+	}
+	return true, nil
 }
 
 // CreateNewChat is the resolver for the createNewChat field.
@@ -934,12 +944,7 @@ func (r *mutationResolver) EditChat(ctx context.Context, id string, fields *mode
 }
 
 // SendMessage is the resolver for the sendMessage field.
-func (r *mutationResolver) SendMessage(
-	ctx context.Context,
-	chatID string,
-	messageContent models.MessageInput,
-) (*models.Message, error) {
-
+func (r *mutationResolver) SendMessage(ctx context.Context, chatID string, messageContent models.MessageInput) (*models.Message, error) {
 	caller, err := loadAuthUser(ctx, r.DB)
 	if err != nil {
 		return nil, err
@@ -952,20 +957,12 @@ func (r *mutationResolver) SendMessage(
 
 	if r.AIClient == nil {
 		slog.Error("AIClient is nil")
-		panic("AIClient is nil")
+		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "AI service unavailable")
 	}
 
-	var provider models.Provider
-	if err := r.DB.
-		WithContext(ctx).
-		Where("user_id = ?", caller.ID).
-		First(&provider).
-		Error; err != nil {
-
-		return nil, gqlAPIError(
-			"NOT_FOUND",
-			"user provider not found",
-		)
+	provider, err := loadUserProvider(ctx, r.DB, caller.ID)
+	if err != nil {
+		return nil, err
 	}
 
 	var genSettings models.GenerationSettings
@@ -1044,7 +1041,7 @@ func (r *mutationResolver) SendMessage(
 		r.AIClient, // grpc client
 		&chat.Chatbot,
 		&chat.Persona,
-		&provider,
+		provider,
 		&genSettings,
 		&chat.Messages,
 	)
@@ -1306,6 +1303,15 @@ func (r *mutationResolver) AddProvider(ctx context.Context, provider models.Prov
 	if provider.CustomPrompt != nil {
 		custom = strings.TrimSpace(*provider.CustomPrompt)
 	}
+	var existingCount int64
+	if err := r.DB.WithContext(ctx).Model(&models.Provider{}).Where("user_id = ?", caller.ID).Count(&existingCount).Error; err != nil {
+		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to create provider")
+	}
+	selected := existingCount == 0
+	if provider.IsSelected != nil {
+		selected = *provider.IsSelected
+	}
+
 	now := time.Now()
 	row := models.Provider{
 		ID:              pid,
@@ -1317,12 +1323,19 @@ func (r *mutationResolver) AddProvider(ctx context.Context, provider models.Prov
 		CustomPrompt:    custom,
 		SetThink:        setThink,
 		ReasoningEffort: reason,
+		IsSelected:      selected,
 		CreatedAt:       now,
 		UpdatedAt:       now,
 	}
 	if err := r.DB.WithContext(ctx).Omit("BelongsTo", "User").Create(&row).Error; err != nil {
 		slog.Error("add provider", "err", err)
 		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to create provider")
+	}
+	if selected {
+		if err := setSelectedProvider(ctx, r.DB, caller.ID, row.ID); err != nil {
+			slog.Error("select provider after create", "err", err)
+			return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to create provider")
+		}
 	}
 	var out models.Provider
 	if err := r.DB.WithContext(ctx).Preload("BelongsTo").First(&out, row.ID).Error; err != nil {
@@ -1385,6 +1398,17 @@ func (r *mutationResolver) EditProvider(ctx context.Context, id string, provider
 	if provider.ReasoningEffort != nil {
 		row.ReasoningEffort = strings.TrimSpace(*provider.ReasoningEffort)
 	}
+	if provider.IsSelected != nil && *provider.IsSelected {
+		if err := setSelectedProvider(ctx, r.DB, caller.ID, pid); err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return nil, gqlAPIError("NOT_FOUND", "provider not found")
+			}
+			return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to update provider")
+		}
+		row.IsSelected = true
+	} else if provider.IsSelected != nil {
+		row.IsSelected = false
+	}
 	row.UpdatedAt = time.Now()
 	if err := r.DB.WithContext(ctx).Omit("BelongsTo", "User").Save(&row).Error; err != nil {
 		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to update provider")
@@ -1425,6 +1449,11 @@ func (r *mutationResolver) DeleteProvider(ctx context.Context, id string) (strin
 // ID is the resolver for the id field.
 func (r *personaResolver) ID(ctx context.Context, obj *models.Persona) (string, error) {
 	return obj.ID.String(), nil
+}
+
+// AvatarURL is the resolver for the avatarURL field.
+func (r *personaResolver) AvatarURL(ctx context.Context, obj *models.Persona) (*models.File, error) {
+	return avatarFileFromPath(obj.AvatarURL), nil
 }
 
 // CreatedAt is the resolver for the createdAt field.
@@ -1747,6 +1776,26 @@ func (r *userResolver) ID(ctx context.Context, obj *models.User) (string, error)
 	return obj.ID.String(), nil
 }
 
+// AvatarURL is the resolver for the avatarURL field.
+func (r *userResolver) AvatarURL(ctx context.Context, obj *models.User) (*models.File, error) {
+	return avatarFileFromPath(obj.AvatarURL), nil
+}
+
+// AvatarURL is the resolver for the avatarURL field.
+func (r *chatbotFieldsResolver) AvatarURL(ctx context.Context, obj *models.ChatbotFields, data *graphql.Upload) error {
+	panic(fmt.Errorf("not implemented: AvatarURL - avatarURL"))
+}
+
+// AvatarURL is the resolver for the avatarURL field.
+func (r *personaFieldsResolver) AvatarURL(ctx context.Context, obj *models.PersonaFields, data *graphql.Upload) error {
+	panic(fmt.Errorf("not implemented: AvatarURL - avatarURL"))
+}
+
+// AvatarURL is the resolver for the avatarURL field.
+func (r *userFieldsResolver) AvatarURL(ctx context.Context, obj *models.UserFields, data *graphql.Upload) error {
+	panic(fmt.Errorf("not implemented: AvatarURL - avatarURL"))
+}
+
 // Chat returns ChatResolver implementation.
 func (r *Resolver) Chat() ChatResolver { return &chatResolver{r} }
 
@@ -1779,6 +1828,15 @@ func (r *Resolver) Tag() TagResolver { return &tagResolver{r} }
 // User returns UserResolver implementation.
 func (r *Resolver) User() UserResolver { return &userResolver{r} }
 
+// ChatbotFields returns ChatbotFieldsResolver implementation.
+func (r *Resolver) ChatbotFields() ChatbotFieldsResolver { return &chatbotFieldsResolver{r} }
+
+// PersonaFields returns PersonaFieldsResolver implementation.
+func (r *Resolver) PersonaFields() PersonaFieldsResolver { return &personaFieldsResolver{r} }
+
+// UserFields returns UserFieldsResolver implementation.
+func (r *Resolver) UserFields() UserFieldsResolver { return &userFieldsResolver{r} }
+
 type chatResolver struct{ *Resolver }
 type chatbotResolver struct{ *Resolver }
 type generationSettingsResolver struct{ *Resolver }
@@ -1789,46 +1847,6 @@ type providerResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }
 type tagResolver struct{ *Resolver }
 type userResolver struct{ *Resolver }
-
-// !!! WARNING !!!
-// The code below was going to be deleted when updating resolvers. It has been copied here so you have
-// one last chance to move it out of harms way if you want. There are two reasons this happens:
-//  - When renaming or deleting a resolver the old code will be put in here. You can safely delete
-//    it when you're done.
-//  - You have helper methods in this file. Move them out to keep these resolver files clean.
-/*
-	func gqlAPIError(code, message string) error {
-	return &gqlerror.Error{
-		Message: message,
-		Extensions: map[string]any{
-			"code": code,
-		},
-	}
-}
-func loadAuthUser(ctx context.Context, db *gorm.DB) (*models.User, error) {
-	auth, ok := middleware.AuthFromContext(ctx)
-	if !ok || auth.Err != nil || auth.Email == "" {
-		return nil, gqlAPIError("UNAUTHORIZED", "Authentication required")
-	}
-	email := strings.ToLower(strings.TrimSpace(auth.Email))
-	var u models.User
-	if err := db.WithContext(ctx).Where("email = ?", email).First(&u).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, gqlAPIError("UNAUTHORIZED", "User not found")
-		}
-		slog.Error("load auth user", "err", err)
-		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to load user")
-	}
-	return &u, nil
-}
-func messageTokenSize(content string) uint16 {
-	n := utf8.RuneCountInString(content)
-	if n <= 0 {
-		return 1
-	}
-	if n > 65535 {
-		return 65535
-	}
-	return uint16(n)
-}
-*/
+type chatbotFieldsResolver struct{ *Resolver }
+type personaFieldsResolver struct{ *Resolver }
+type userFieldsResolver struct{ *Resolver }

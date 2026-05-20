@@ -73,8 +73,10 @@ func belongsToDirective(db *gorm.DB) func(ctx context.Context, obj any, next gra
 			}
 		case "Mutation":
 			switch fc.Field.Name {
-			case "uploadChatBotAvatar", "uploadPersonaAvatar":
-				return next(ctx)
+			case "uploadChatBotAvatar":
+				return belongsEntityByID(ctx, db, next, fc, "id", &models.Chatbot{}, caller.ID)
+			case "uploadPersonaAvatar":
+				return belongsEntityByID(ctx, db, next, fc, "id", &models.Persona{}, caller.ID)
 			case "editChatbot":
 				fields, _ := fc.Args["fields"].(*models.ChatbotFields)
 				if fields == nil || fields.ID == "" {
