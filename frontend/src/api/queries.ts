@@ -56,7 +56,7 @@ export const UPLOAD_USER_AVATAR_MUTATION = `
 		uploadUserAvatar(image: $image)
 	}
 
-`
+`;
 
 // === Chatbot ===
 export const CHATBOT_FIELDS = `
@@ -128,6 +128,12 @@ export const DELETE_CHATBOT_MUTATION = `
 	}
 `;
 
+export const UPLOAD_CHATBOT_AVATAR_MUTATION = `
+  mutation UploadChatBotAvatar($id: ID!, $image: Upload!) {
+    uploadChatBotAvatar(id: $id, image: $image)
+  }
+`;
+
 // === Persona ===
 export const PERSONA_FIELDS = `
 	id
@@ -176,6 +182,12 @@ export const DELETE_PERSONA_MUTATION = `
 	mutation DeletePersona($id: ID!) {
 		deletePersona(id: $id)
 	}
+`;
+
+export const UPLOAD_PERSONA_AVATAR_MUTATION = `
+  	mutation UploadPersonaAvatar($id: ID!, $image: Upload!) {
+    	uploadPersonaAvatar(id: $id, image: $image)
+  	}
 `;
 
 // === Chat ===

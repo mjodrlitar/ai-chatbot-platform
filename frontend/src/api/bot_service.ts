@@ -1,75 +1,102 @@
-import { gqlRequest } from "./graphql_client";
+import { gqlRequest, gqlUpload } from "./graphql_client";
 import {
-  GET_CHATBOT_QUERY,
-  CREATE_CHATBOT_MUTATION,
-  EDIT_CHATBOT_MUTATION,
-  DELETE_CHATBOT_MUTATION,
-  GET_BOTS_LIST_QUERY,
+    GET_CHATBOT_QUERY,
+    CREATE_CHATBOT_MUTATION,
+    EDIT_CHATBOT_MUTATION,
+    DELETE_CHATBOT_MUTATION,
+    GET_BOTS_LIST_QUERY,
+    UPLOAD_CHATBOT_AVATAR_MUTATION,
 } from "./queries";
 import { IBot } from "@/interfaces/entries";
 
 export default function useBotService() {
-  const createBot = async (fields: IBot) => {
-    console.log("FIELDS: ", fields)
-    const result = await gqlRequest<any>(CREATE_CHATBOT_MUTATION, {
-      fields: {
-        id: fields.id ?? `bot-${Date.now()}`,
-        name: fields.name,
-        publicDescription: fields.publicDescription ?? "",
-        avatarURL: fields.avatarURL ?? "",
-        isPublic: fields.is_public ?? false,
-        isHiddenInfo: fields.hide_info ?? false,
-        localname: fields.name,
-        description: fields.description,
-        firstMessage: fields.firstMessage,
-        scenario: fields.scenario ?? "",
-        tags: fields.tags ?? [],
-      },
-    });
-    return result.createChatbot;
-  };
+    const createBot = async (fields: IBot) => {
+        console.log("FIELDS: ", fields);
+        const result = await gqlRequest<any>(CREATE_CHATBOT_MUTATION, {
+            fields: {
+                id: fields.id ?? `bot-${Date.now()}`,
+                name: fields.name,
+                publicDescription: fields.publicDescription ?? "",
+                avatarURL: fields.avatarURL ?? "",
+                isPublic: fields.is_public ?? false,
+                isHiddenInfo: fields.hide_info ?? false,
+                localname: fields.name,
+                description: fields.description,
+                firstMessage: fields.firstMessage,
+                scenario: fields.scenario ?? "",
+                tags: fields.tags ?? [],
+            },
+        });
+        return result.createChatbot;
+    };
 
-  const readBot = async (pk: string) => {
-    const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
-    return result.getChatBot;
-  };
+    const readBot = async (pk: string) => {
+        const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
+        return result.getChatBot;
+    };
 
-  const updateBot = async (fields: IBot, pk: string) => {
-    const result = await gqlRequest<any>(EDIT_CHATBOT_MUTATION, {
-      fields: {
-        id: pk,
-        name: fields.name,
-        publicDescription: fields.publicDescription,
-        description: fields.description,
-        firstMessage: fields.firstMessage,
-        scenario: fields.scenario,
-        isPublic: fields.is_public,
-        isHiddenInfo: fields.hide_info,
-        tags: fields.tags,
-      },
-    });
-    return result.editChatbot;
-  };
+    const uploadBotAvatar = async (
+        botId: string,
+        file: File,
+    ): Promise<boolean> => {
+        const result = await gqlUpload<{ uploadChatBotAvatar: boolean }>(
+            UPLOAD_CHATBOT_AVATAR_MUTATION,
+            { id: botId }, // переменные мутации (кроме файла)
+            file, // сам файл
+            "image", // имя переменной в мутации ($image: Upload!)
+        );
+        return result.uploadChatBotAvatar;
+    };
 
-  const deleteBot = async (pk: string) => {
-    const result = await gqlRequest<any>(DELETE_CHATBOT_MUTATION, { id: pk });
-    return result.deleteChatbot;
-  };
+    const updateBot = async (fields: IBot, pk: string) => {
+        const result = await gqlRequest<any>(EDIT_CHATBOT_MUTATION, {
+            fields: {
+                id: pk,
+                name: fields.name,
+                publicDescription: fields.publicDescription,
+                description: fields.description,
+                firstMessage: fields.firstMessage,
+                scenario: fields.scenario,
+                isPublic: fields.is_public,
+                isHiddenInfo: fields.hide_info,
+                tags: fields.tags,
+                // avatarURL не передаём — загружаем отдельно
+            },
+        });
 
-  const listBot = async (
-    next: string,
-    method: number = 1,
-    sort_by: number = 1,
-    userId: string
-  ) => {
-    const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: userId });
-    return result.getBotsList;
-  };
+        // 2. Если есть файл — загружаем аватар
+        if (fields.avatar && fields.avatar instanceof File) {
+            await uploadBotAvatar(pk, fields.avatar);
+        }
 
-  const listUserBots = async (userId: string) => {
-    const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, { id: userId });
-    return result.getBotsList;
-  };
+        return result.editChatbot;
+    };
 
-  return { createBot, readBot, updateBot, deleteBot, listBot, listUserBots };
+    const deleteBot = async (pk: string) => {
+        const result = await gqlRequest<any>(DELETE_CHATBOT_MUTATION, {
+            id: pk,
+        });
+        return result.deleteChatbot;
+    };
+
+    const listBot = async (
+        next: string,
+        method: number = 1,
+        sort_by: number = 1,
+        userId: string,
+    ) => {
+        const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, {
+            id: userId,
+        });
+        return result.getBotsList;
+    };
+
+    const listUserBots = async (userId: string) => {
+        const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, {
+            id: userId,
+        });
+        return result.getBotsList;
+    };
+
+    return { createBot, readBot, updateBot, deleteBot, listBot, listUserBots };
 }

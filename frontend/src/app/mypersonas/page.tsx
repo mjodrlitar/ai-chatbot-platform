@@ -32,6 +32,7 @@ const MyPersonasPage = () => {
         try {
             const userId = localStorage.getItem("userID")
             const data = await listPersonas(userId);
+            console.log(data)
             setMyPersonas(data);
         } catch (error) {
             setMyPersonas(null);

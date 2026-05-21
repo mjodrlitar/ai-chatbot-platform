@@ -52,12 +52,12 @@ const PersonaSettings = ({
                 ...personaInfo,
             });
 
-            const userId = localStorage.getItem("userID")
+            const userId = localStorage.getItem("userID");
 
             const response = await updatePersona(
                 personaInfo,
                 personaInfo.id,
-                userId
+                userId,
             );
 
             if (!response) {
@@ -65,7 +65,7 @@ const PersonaSettings = ({
             }
 
             updatePersonasList();
-            setSelectedPersona(null)
+            setSelectedPersona(null);
             dispatch(openMessage("Информация о персоне обновлена!"));
         } catch (error) {
             dispatch(openMessage("Произошла ошибка"));
@@ -74,6 +74,13 @@ const PersonaSettings = ({
             setSelectedPersona(personaInfo);
             setIsChange(false);
         }
+    }
+
+    function changeAvatar(uploadFile: File) {
+        setPersonaInfo({
+            ...personaInfo,
+            avatar: uploadFile,
+        });
     }
 
     async function deletePersonaFunc() {
@@ -96,7 +103,7 @@ const PersonaSettings = ({
 
     return (
         <div
-            className={`fixed inset-0 ${
+            className={`absolute inset-0 ${
                 userDevice === "mobile" ? "p-3" : "p-10"
             } backdrop-blur-3xl flex items-center justify-center`}
         >
@@ -106,11 +113,8 @@ const PersonaSettings = ({
                 >
                     <div className="flex items-center justify-between p-6 border-b border-white/10">
                         <div className="flex items-center gap-3">
-                            {/* <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-								<Edit3 className="w-6 h-6 text-white" />
-							</div> */}
                             <h1 className="text-xl font-bold text-white">
-                                {personaInfo.name}
+                                Изменить персону
                             </h1>
                         </div>
                         <button
@@ -130,28 +134,35 @@ const PersonaSettings = ({
                             <div className="lg:col-span-1 space-y-6">
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
                                     <h3 className="text-sm font-semibold text-white uppercase tracking-wide mb-4 flex items-center gap-2">
-                                        {/* <ImageIcon className="w-4 h-4" /> */}
                                         Аватар
                                     </h3>
 
                                     <div className="space-y-4">
                                         <div className="relative group mx-auto w-40 h-40">
+                                            {personaInfo.avatarURL?.link && (
+                                                <Image
+                                                    src={
+                                                        personaInfo.avatarURL
+                                                            .link
+                                                    }
+                                                    alt="persona"
+                                                    width={270}
+                                                    height={270}
+                                                    className="absolute rounded-xl"
+                                                />
+                                            )}
                                             <AvatarChange
-                                                Info={personaInfo}
-                                                setInfo={changePersona}
+                                                file={personaInfo.avatar}
+                                                onFileSelect={changeAvatar}
                                             />
                                         </div>
                                     </div>
                                 </div>
                                 <div className="space-y-3">
-                                    {/* <button onClick={() => router.push(`/user/${bot.user.id}`)} className="w-full bg-white/10 hover:bg-white/15 text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 border border-white/10"}>
-										Чат
-									</button> */}
                                     <button
                                         onClick={(e) => updatePersonaFunc(e)}
                                         className="w-full bg-white hover:bg-black text-black hover:text-white py-3 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                                     >
-                                        {/* <Save className="w-5 h-5" /> */}
                                         Сохранить
                                     </button>
 
@@ -159,7 +170,6 @@ const PersonaSettings = ({
                                         onClick={() => setShowDelete(true)}
                                         className="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 border border-red-500/30"
                                     >
-                                        {/* <Trash2 className="w-5 h-5" /> */}
                                         Удалить
                                     </button>
                                 </div>
@@ -190,7 +200,6 @@ const PersonaSettings = ({
                                 </div>
                                 <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/20 transition-all">
                                     <label className="text-sm font-semibold text-purple-300 uppercase tracking-wide mb-3 flex items-center gap-2">
-                                        {/* <Globe className="w-4 h-4" /> */}
                                         Описание
                                     </label>
                                     <textarea

@@ -18,7 +18,7 @@ module.exports = {
 			{
 				protocol: "http",
 				hostname: "localhost",
-				port: "8088",
+				port: "8080",
 				pathname: "/uploads/**"
 			}
 		],

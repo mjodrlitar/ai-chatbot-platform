@@ -27,13 +27,13 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
             </p>
 
             <div className="relative h-[40%] bg-linear-to-br from-gray-900 via-purple-900/30 to-black flex items-center justify-center overflow-hidden">
-                <Image
-                    src={entity.avatarURL as string}
+                {entity.avatarURL?.link && <Image
+                    src={entity.avatarURL.link as string}
                     alt="entity-avatar"
                     width={140}
                     height={140}
                     className="relative z-10 w-full h-full"
-                />
+                />}
             </div>
 
             <div className="relative flex flex-col gap-2 p-5 h-[60%] bg-linear-to-b from-transparent to-black/40">
@@ -90,13 +90,13 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
             </p>
 
             <div className="relative h-[40%] bg-linear-to-br from-gray-900 via-purple-900/30 to-black flex items-center justify-center overflow-hidden">
-                <Image
-                    src={entity.avatarURL as string}
+                {entity.avatarURL?.link && <Image
+                    src={entity.avatarURL.link}
                     alt="entity-avatar"
                     width={140}
                     height={140}
                     className="relative z-10 w-full h-full"
-                />
+                />}
             </div>
 
             <div className="relative flex flex-col gap-2 p-5 h-[60%] bg-linear-to-b from-transparent to-black/40">

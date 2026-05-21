@@ -115,13 +115,13 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                                 onClick={(e) => redirect(e, botID, persona.id.toString())}
                                 className={`${selectedTheme.options.middleground} hover:bg-gray-200 hover:text-black flex items-center gap-3 text-start border rounded-[10px] w-full p-5`}
                             >
-                                <Image
-                                    src={persona.avatarURL}
+                                {persona.avatarURL?.link && <Image
+                                    src={persona.avatarURL.link}
                                     alt="avatar"
                                     width={50}
                                     height={50}
                                     className="rounded-full border"
-                                />
+                                />}
                                 <p>{persona.name}</p>
                             </button>
                         ))}

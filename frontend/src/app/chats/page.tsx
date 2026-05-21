@@ -103,13 +103,13 @@ const ChatInterface: React.FC = () => {
 									onClick={(e) => redirect(e, chat)}
 								>
 									<div className="relative">
-										<Image
-											src={chat.chatbot.avatar}
+										{chat.chatbot.avatarURL?.link && <Image
+											src={chat.chatbot.avatarURL.link}
 											alt={chat.chatbot.name}
 											className="w-12 h-12 rounded-full object-cover ring-2 ring-purple-400/30"
 											width={40}
 											height={40}
-										/>
+										/>}
 									</div>
 
 									<div className="flex-1 min-w-0">

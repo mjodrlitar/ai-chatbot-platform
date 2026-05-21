@@ -22,7 +22,6 @@ import { useRouter } from "next/navigation";
 import { setTheme } from "@/store/slices/themeSlice";
 import { RootState } from "@/store/store";
 import { openMessage } from "@/store/slices/messageSlice";
-import { useAuth } from "@/api/auth_service";
 
 const Sidebar = () => {
     const windowWidth = useWindow();
@@ -246,11 +245,11 @@ const Sidebar = () => {
                                     >
                                         {user.user.avatarUrl && (
                                             <Image
-                                                src={user.user.avatarUrl.link}
+                                                src={user.user.avatarUrl}
                                                 alt="avatar"
-                                                width={50}
-                                                height={50}
-                                                className="rounded-[5px]"
+                                                width={40}
+                                                height={40}
+                                                className="rounded-full"
                                             />
                                         )}
                                         <p

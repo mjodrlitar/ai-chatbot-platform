@@ -116,10 +116,9 @@ const BotPage = () => {
                             } ${selectedTheme.options.border} border`}
                         >
                             <div>
-                                {bot.avatarURL &&
-                                    typeof bot.avatarURL === "string" && (
+                                {bot.avatarURL?.link && (
                                         <Image
-                                            src={bot.avatarURL}
+                                            src={bot.avatarURL.link}
                                             alt="bot"
                                             width={200}
                                             height={200}

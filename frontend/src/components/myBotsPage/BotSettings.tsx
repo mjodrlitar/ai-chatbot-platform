@@ -104,6 +104,13 @@ const BotSettings = ({
         }
     }
 
+    function changeAvatar(uploadFile: File) {
+        setBotInfo({
+            ...botInfo,
+            avatar: uploadFile,
+        });
+    }
+
     return (
         <div
             className={`absolute inset-0 min-h-screen h-fit ${
@@ -143,9 +150,21 @@ const BotSettings = ({
 
                                     <div className="space-y-4">
                                         <div className="relative group mx-auto w-40 h-40">
+                                            {botInfo.avatarURL?.link && (
+                                                <Image
+                                                    src={
+                                                        botInfo.avatarURL
+                                                            .link
+                                                    }
+                                                    alt="bot"
+                                                    width={270}
+                                                    height={270}
+                                                    className="absolute rounded-xl"
+                                                />
+                                            )}
                                             <AvatarChange
-                                                Info={botInfo}
-                                                setInfo={changeBot}
+                                                file={botInfo.avatar}
+                                                onFileSelect={changeAvatar}
                                             />
                                         </div>
                                     </div>

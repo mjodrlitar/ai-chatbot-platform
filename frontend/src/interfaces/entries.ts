@@ -32,6 +32,7 @@ export interface IBot {
 	scenario?: string;
 
 	avatarURL?: string | null;
+	avatar?: File | null;
 
 	is_public?: boolean | false;
 	hide_info?: boolean | false;
@@ -50,6 +51,7 @@ export interface IPersona {
 	name?: string;
 	description?: string;
 	avatarURL?: string | null;
+	avatar?: File | null
 }
 
 export interface ISelectedBot extends IBot {

@@ -66,13 +66,13 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                     >
                         <div className="flex gap-5 items-center">
                             <div className="w-24 h-24 flex justify-center items-center rounded-full mb-4 overflow-hidden ring-4 ring-white">
-                                <Image
-                                    src={chatInfo.chatbot.avatarURL}
+                                {chatInfo.chatbot.avatarURL?.link && <Image
+                                    src={chatInfo.chatbot.avatarURL.link}
                                     alt={chatInfo.chatbot.name}
                                     className="w-full h-full rounded-full object-cover"
                                     width={40}
                                     height={40}
-                                />
+                                />}
                             </div>
                             <div className="text-end">
                                 <h3 className="text-2xl font-bold mb-1">

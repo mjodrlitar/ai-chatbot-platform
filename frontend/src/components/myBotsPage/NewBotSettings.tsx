@@ -24,6 +24,7 @@ const newBot: IBot = {
     publicDescription: "",
     scenario: "",
     firstMessage: "",
+    avatar: null,
     avatarURL: "",
     tags: [],
 };
@@ -91,10 +92,10 @@ const NewBotSettings = ({
         }
     }
 
-    function changeAvatar(e) {
+    function changeAvatar(uploadFile: File) {
         setBotInfo({
             ...botInfo,
-            avatarURL: e.target.value,
+            avatar: uploadFile,
         });
     }
 
@@ -132,8 +133,8 @@ const NewBotSettings = ({
                                     <div className="space-y-4">
                                         <div className="relative group mx-auto w-40 h-40">
                                             <AvatarChange
-                                                Info={botInfo}
-                                                setInfo={changeBot}
+                                                file={botInfo.avatar}
+                                                onFileSelect={changeAvatar}
                                             />
                                         </div>
                                     </div>
