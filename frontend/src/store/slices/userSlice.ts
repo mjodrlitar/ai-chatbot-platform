@@ -12,8 +12,6 @@ export const userSlice = createSlice({
 		auth: (state, { payload }) => {
 			state.user = payload;
 			state.isAuth = true
-
-			console.log(state.isAuth)
 		},
 		logout: (state) => {
 			state.user = null;

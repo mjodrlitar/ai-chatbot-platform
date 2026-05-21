@@ -132,6 +132,7 @@ export default function Home() {
                 >
                     <input
                         value={searchInput}
+                        placeholder="Поиск"
                         onChange={(event) => setSearchInput(event.target.value)}
                         type="text"
                         className={`focus:bg-white/10 transition duration-350 rounded-[5px] border border-white p-2 text-white bg-transparent outline-none`}

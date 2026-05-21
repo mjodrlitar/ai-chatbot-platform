@@ -18,16 +18,15 @@ import Auth from "@/components/sidebar/Auth";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { auth, logout, showAuth } from "@/store/slices/userSlice";
-import { logoutApi } from "@/api/token_service";
 import { useRouter } from "next/navigation";
 import { setTheme } from "@/store/slices/themeSlice";
 import { RootState } from "@/store/store";
 import { openMessage } from "@/store/slices/messageSlice";
+import { useAuth } from "@/api/auth_service";
 
 const Sidebar = () => {
     const windowWidth = useWindow();
     const { selectedTheme, user } = useSelector((state: RootState) => state);
-
     const [userDevice, setUserDevice] = useState(windowWidth);
     const [isCollapsed, setCollapse] = useState(true);
     const [openThemes, setOpenThemes] = useState(false);
@@ -49,6 +48,10 @@ const Sidebar = () => {
         }
     }, []);
 
+    useEffect(() => {
+        console.log(user.user)
+    }, [user.user])
+
     function collapse() {
         setCollapse((isCollapsed) => !isCollapsed);
     }
@@ -62,7 +65,8 @@ const Sidebar = () => {
 
     function logOut(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         event.preventDefault();
-        logoutApi();
+        localStorage.clear()
+        
         dispatch(logout());
         router.replace("/");
         dispatch(openMessage("Вы вышли из аккаунта"));
@@ -97,7 +101,7 @@ const Sidebar = () => {
         <>
             <motion.div
                 className={`flex justify-between flex-col h-screen ${
-                    userDevice === "mobile" ? "fixed w-screen" : "relative w-60"
+                    userDevice === "mobile" ? "fixed w-screen" : "relative w-[18rem]"
                 } ${
                     selectedTheme.options.middleground
                 } border-r-[3px] border-white p-[10px] z-999 duration-100 sidebar-transition overflow-x-hidden`}
@@ -240,7 +244,7 @@ const Sidebar = () => {
                                         onClick={(e) => redirect(e, "/profile")}
                                         className="max-w-full hover:bg-white hover:text-black flex grow items-center space-x-2 pr-2 rounded-xs"
                                     >
-                                        {user.user.avatarUrl.link && (
+                                        {user.user.avatarUrl && (
                                             <Image
                                                 src={user.user.avatarUrl.link}
                                                 alt="avatar"

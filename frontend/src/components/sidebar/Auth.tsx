@@ -3,15 +3,14 @@ import { auth, showAuth } from "@/store/slices/userSlice";
 import Image from "next/image";
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useAuth } from "@/api/auth_service";
 import { useValidate } from "@/hooks/validate";
 import usePersonaService from "@/api/persona_service";
 import { motion } from "motion/react";
 import { openMessage } from "@/store/slices/messageSlice";
+import { login, register } from "@/api/auth_service";
 
 const Auth = () => {
 	const [regOrLog, setROL] = useState<"reg" | "log">("log");
-	const { login, register } = useAuth();
 	const { createPersona } = usePersonaService();
 
 	const [codeErrors, setCodeErrors] = useState<number[]>([]);
@@ -40,21 +39,23 @@ const Auth = () => {
 				throw new Error("Invalid data");
 			}
 
-			const response = await login(loginEmail, loginPassword);
-			console.log("response: ", response)
-			if (response != 200) {
+			const {status, result} = await login(loginEmail, loginPassword);
+			if (status != 200) {
 				throw new Error("Login error");
 			}
 
-			const username = localStorage.getItem("username");
-			const userID = localStorage.getItem("userID");
-			const avatarUrl = localStorage.getItem("avatarUrl");
+			localStorage.setItem("userID", result.loginUser.user.id);
+			localStorage.setItem("username", result.loginUser.user.username);
+			localStorage.setItem(
+				"avatarUrl",
+				result.loginUser.user.avatarURL?.link ?? "",
+			);
 
 			dispatch(
 				auth({
-					id: userID,
-					username,
-					avatarUrl: avatarUrl,
+					id: result.loginUser.user.id,
+					username: result.loginUser.user.username,
+					avatarUrl: result.loginUser.user.avatarURL?.link ?? "",
 				}),
 			);
 
@@ -62,7 +63,7 @@ const Auth = () => {
 
 			handleClose();
 		} catch (error) {
-			setAuthError("Пользователь не найден");
+			setAuthError(error);
 			console.error(error);
 		}
 	}
@@ -96,29 +97,31 @@ const Auth = () => {
 			}
 
 			
-			const response2 = await login(emailInput, passwordInput)
-			console.log(response2)
+			const {status, result} = await login(emailInput, passwordInput)
 
-			if (response2 != 200) {
+			if (status != 200) {
 				throw new Error("Login error");
 			}
 
-			const username = localStorage.getItem("username");
-			const userID = localStorage.getItem("userID");
-			const avatarUrl = localStorage.getItem("avatarUrl");
+			localStorage.setItem("userID", result.loginUser.user.id);
+			localStorage.setItem("username", result.loginUser.user.username);
+			localStorage.setItem(
+				"avatarUrl",
+				result.loginUser.user.avatarURL?.link ?? "",
+			);
 
 			dispatch(
 				auth({
-					id: userID,
-					username,
-					avatarUrl: avatarUrl,
+					id: result.loginUser.user.id,
+					username: result.loginUser.user.username,
+					avatarUrl: result.loginUser.user.avatarURL?.link ?? "",
 				}),
 			);
 
 			await createPersona({
 				name: nameInput,
 				description: `Привет, меня зовут ${nameInput}`,
-			}, userID);
+			}, result.loginUser.user.id);
 		} catch (error) {
 			console.error(error);
 		}

@@ -5,7 +5,11 @@ export interface IUser {
 	username: string;
 	email: string;
 	description: string;
-	image: string;
+	avatar: File;
+	avatarURL?: {
+		id: string,
+		link: string
+	}
 	bots: IBot[];
 	personas: IPersona[];
 	createdAt: string;

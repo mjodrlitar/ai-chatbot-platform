@@ -51,6 +51,13 @@ export const DELETE_USER_MUTATION = `
 	}
 `;
 
+export const UPLOAD_USER_AVATAR_MUTATION = `
+	mutation UploadUserAvatar($image: Upload!) {
+		uploadUserAvatar(image: $image)
+	}
+
+`
+
 // === Chatbot ===
 export const CHATBOT_FIELDS = `
 	id

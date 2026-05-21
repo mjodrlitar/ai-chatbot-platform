@@ -15,6 +15,12 @@ module.exports = {
 				protocol: "https",
 				hostname: "via.placeholder.com",
 			},
+			{
+				protocol: "http",
+				hostname: "localhost",
+				port: "8088",
+				pathname: "/uploads/**"
+			}
 		],
 	},
 };
