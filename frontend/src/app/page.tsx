@@ -34,6 +34,7 @@ export default function Home() {
 
     useEffect(() => {
         console.log(user)
+        console.log("РЕАЛЬНЫЙ URL ИЗ ENV:", process.env.NEXT_PUBLIC_API_URL);
     }, [user])
     
     async function getBots() {
