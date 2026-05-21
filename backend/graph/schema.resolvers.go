@@ -823,10 +823,13 @@ func (r *mutationResolver) CreateNewChat(ctx context.Context, fields *models.New
 	var out models.Chat
 	if err := r.DB.WithContext(ctx).
 		Preload("Persona").
+		Preload("Persona.BelongsTo").
 		Preload("Chatbot").
-		Preload("Messages", func(db *gorm.DB) *gorm.DB { return db.Order("created_at ASC") }).
-		First(&out, chat.ID).Error; err != nil {
-		return nil, gqlAPIError("INTERNAL_SERVER_ERROR", "failed to create chat")
+		Preload("Chatbot.BelongsTo").
+		Preload("Messages", func(db *gorm.DB) *gorm.DB {
+			return db.Order("created_at ASC")
+		}).
+		First(&out, "id = ?", chat.ID).Error; err != nil {
 	}
 	return &out, nil
 }
@@ -1658,7 +1661,9 @@ func (r *queryResolver) GetChatList(ctx context.Context, userID string) ([]*mode
 	if err := r.DB.WithContext(ctx).
 		Where("user_id = ?", ownerID).
 		Preload("Persona").
+		Preload("Persona.BelongsTo").
 		Preload("Chatbot").
+		Preload("Chatbot.BelongsTo").
 		Preload("Messages", func(db *gorm.DB) *gorm.DB { return db.Order("created_at ASC") }).
 		Order("updated_at DESC").
 		Find(&chats).Error; err != nil {

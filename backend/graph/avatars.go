@@ -34,7 +34,7 @@ func avatarPublicBase() string {
 	if base := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_URL")), "/"); base != "" {
 		return base
 	}
-	return "http://localhost:8088"
+	return "http://localhost:8080"
 }
 
 // avatarFileFromPath returns a File model from a stored path.
