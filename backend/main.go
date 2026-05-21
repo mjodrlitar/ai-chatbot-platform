@@ -57,7 +57,7 @@ func main() {
 
 	graphQLPort := strings.TrimSpace(os.Getenv("GRAPHQL_PORT"))
 	if graphQLPort == "" {
-		graphQLPort = "8088"
+		graphQLPort = "8080"
 	}
 	DB := db.Init()
 	conn, err := grpc.NewClient(os.Getenv("GRPC_URL"), grpc.WithTransportCredentials(insecure.NewCredentials()))
