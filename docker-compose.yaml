@@ -35,7 +35,11 @@ services:
 
   client:
     container_name: frontend
-    build: ./frontend
+    build: 
+      context: ./frontend
+      args:
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+        - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
     ports:
       - "3000:3000"
     restart: always
@@ -50,6 +54,7 @@ services:
             - .git/
             - node_modules/
     env_file: .env
+    
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL}
@@ -74,6 +79,8 @@ services:
       POSTGRES_PASSWORD: ${PG_PASSWORD}
       JWT_SIGN_KEY: ${JWT_SIGN_KEY}
       GRPC_URL: ${GRPC_URL}
+    volumes:
+      - user_content:/app/server/uploads
 
   ai:
     container_name: ai_module
@@ -100,3 +107,4 @@ services:
 
 volumes:
   postgres_data:
+  user_content:
