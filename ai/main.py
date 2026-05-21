@@ -7,6 +7,7 @@ import generate_pb2_grpc
 #imporing provider logics
 #from providers.anthropic import AnthropicProvider
 from providers.chutes import ChutesProvider
+from providers.ollama_cloud import OllamaCloudProvider
 #from providers.googleaistudio import GoogleAiStudioProvider
 #from providers.openai import OpenAIProvider
 #from providers.openrouter import OpenRouterProvider
@@ -19,6 +20,7 @@ class Generate(generate_pb2_grpc.ResponseServicer):
         self.handlers = {
             #"anthropic": AnthropicProvider(),
             "chutes": ChutesProvider(),
+            "ollama_cloud": OllamaCloudProvider(),
             #"google": GoogleAiStudioProvider(),
             #"openai": OpenAIProvider(),
             #"openrouter": OpenRouterProvider()

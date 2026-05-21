@@ -96,6 +96,7 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
                     width={140}
                     height={140}
                     className="relative z-10 w-full h-full"
+                    unoptimized
                 />}
             </div>
 
