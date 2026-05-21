@@ -12,7 +12,10 @@ import { useSelector } from "react-redux";
 interface IChatSession {
 	id: string;
 	chatbot: {
-		avatar: string;
+		avatarURL: {
+			id: string,
+			link: string
+		};
 		name: string;
 	};
 	last_message: string;

@@ -14,16 +14,18 @@ export default function usePersonaService() {
         fields: Omit<IPersona, "id">,
         userId: string,
     ) => {
-        console.log(fields);
         const result = await gqlRequest<any>(CREATE_PERSONA_MUTATION, {
             fields: {
                 belongsToID: userId,
                 name: fields.name,
                 description: fields.description,
-                avatarURL: fields.avatarURL ?? "",
             },
         });
-        console.log(result);
+        
+        if (result && fields.avatar) {
+            await uploadPersonaAvatar(result.createPersona.id, fields.avatar)
+        }
+
         return result.createPersona;
     };
 

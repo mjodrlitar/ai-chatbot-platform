@@ -53,7 +53,7 @@ const BotPage = () => {
                 setIsLoading(true);
                 const response = await readBot(params.id as string);
 
-                console.log("BOT: ", response)
+                console.log("BOT: ", response);
 
                 if (!response) {
                     throw new Error("Failed to get bot");
@@ -78,7 +78,7 @@ const BotPage = () => {
                 <Loading />
             ) : bot ? (
                 <div
-                    className={`p-10 ${selectedTheme.options.text} absolute left-0 top-0 w-full backdrop-blur-3xl ${userDevice === 'desktop' ? 'max-h-screen h-screen' : 'min-h-full h-fit'}`}
+                    className={`p-10 ${selectedTheme.options.text} absolute left-0 top-0 w-full backdrop-blur-3xl ${userDevice === "desktop" ? "max-h-screen h-screen" : "min-h-full h-fit"}`}
                 >
                     <div
                         className={`flex ${
@@ -115,20 +115,22 @@ const BotPage = () => {
                                 selectedTheme.options.middleground
                             } ${selectedTheme.options.border} border`}
                         >
-                            <div>
+                            
                                 {bot.avatarURL?.link && (
-                                        <Image
-                                            src={bot.avatarURL.link}
-                                            alt="bot"
-                                            width={200}
-                                            height={200}
-                                            className="border w-full border-amber-50 rounded-[10px]"
-                                        />
-                                    )}
-                            </div>
-                            <div>
-                                <h1 className="text-5xl mb-3">{bot.name}</h1>
-                                <p>
+                                    <Image
+                                        src={bot.avatarURL.link}
+                                        alt="bot"
+                                        width={200}
+                                        height={200}
+                                        className="border w-full border-amber-50 rounded-[10px]"
+                                    />
+                                )}
+                            
+
+                            <h1 className="text-5xl mb-3 text-wrap wrap-break-word">
+                                {bot.name}
+                            </h1>
+                            {/* <p>
                                     @
                                     <button
                                         onClick={() => redirectToAuthor()}
@@ -136,8 +138,8 @@ const BotPage = () => {
                                     >
                                         {bot.user?.username}
                                     </button>
-                                </p>
-                            </div>
+                                </p> */}
+
                             <div className="flex gap-3 flex-wrap">
                                 {bot.tags &&
                                     bot.tags?.length > 0 &&
@@ -164,7 +166,7 @@ const BotPage = () => {
                                     <p>{bot.publicDescription}</p>
                                 </div>
                             )}
-							{bot.scenario && (
+                            {bot.scenario && (
                                 <div
                                     className={`flex justify-center flex-col border gap-y-5 rounded-[10px] p-5 ${
                                         selectedTheme.options.middleground
@@ -174,7 +176,7 @@ const BotPage = () => {
                                     <p>{bot.scenario}</p>
                                 </div>
                             )}
-							{bot.firstMessage && (
+                            {bot.firstMessage && (
                                 <div
                                     className={`flex justify-center flex-col border gap-y-5 rounded-[10px] p-5 ${
                                         selectedTheme.options.middleground

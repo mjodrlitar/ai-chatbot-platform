@@ -28,7 +28,7 @@ const Card = <E extends IBot | IPersona, F extends (...arg: A[]) => void, A>({
 
             <div className="relative h-[40%] bg-linear-to-br from-gray-900 via-purple-900/30 to-black flex items-center justify-center overflow-hidden">
                 {entity.avatarURL?.link && <Image
-                    src={entity.avatarURL.link as string}
+                    src={entity.avatarURL.link}
                     alt="entity-avatar"
                     width={140}
                     height={140}

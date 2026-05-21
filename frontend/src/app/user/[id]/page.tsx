@@ -81,13 +81,13 @@ const UserPage = () => {
                             <div
                                 className={`${selectedTheme.options.border} border rounded-[10px] bg-black min-w-40 min-h-40`}
                             >
-                                <Image
-                                    src={userInfo.image}
+                                {userInfo.avatarURL?.link && <Image
+                                    src={userInfo.avatarURL.link}
                                     alt="avatar"
                                     width={100}
                                     height={100}
                                     className="w-full h-full"
-                                />
+                                />}
                             </div>
                             <div>
                                 <p>{userInfo.username}</p>

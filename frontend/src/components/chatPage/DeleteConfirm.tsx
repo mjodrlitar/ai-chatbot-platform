@@ -3,7 +3,6 @@ import { setSelectedChat } from "@/store/slices/chatsSlice";
 import { openMessage } from "@/store/slices/messageSlice";
 import { useSearchParams } from "next/navigation";
 import router from "next/router";
-import React from "react";
 import { useDispatch } from "react-redux";
 
 const DeleteConfirm = ({ setShowDeleteConfirm, chatInfo }) => {
@@ -11,13 +10,11 @@ const DeleteConfirm = ({ setShowDeleteConfirm, chatInfo }) => {
 	const dispatch = useDispatch();
 	const params = useSearchParams()
 
-	console.log(chatInfo)
-
 	async function deleteChat(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
 		e.preventDefault();
 
 		try {
-			const response = await deleteSession(params.id as string);
+			const response = await deleteSession(params.get('id'));
 
 			if (!response) { //TODO 204
 				throw new Error("Failed to delete chat");

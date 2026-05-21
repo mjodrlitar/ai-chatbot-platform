@@ -25,7 +25,10 @@ const newBot: IBot = {
     scenario: "",
     firstMessage: "",
     avatar: null,
-    avatarURL: "",
+    avatarURL: {
+        id: "",
+        link: ""
+    },
     tags: [],
 };
 

@@ -70,6 +70,8 @@ const ProfilePage = () => {
                 avatarFile: pendingAvatarFile, // ✅ Файл идёт отдельно
             });
 
+            console.log("RESPONSE: ", response)
+
             if (!response) throw new Error("Failed to update user");
 
             await getUserData();
@@ -127,7 +129,7 @@ const ProfilePage = () => {
                                             onFileSelect={handleAvatarChange}
                                             file={pendingAvatarFile}
                                         />
-                                    ) : (
+                                    ) : userInfo.avatarURL?.link && (
                                         <Image
                                             src={userInfo.avatarURL.link}
                                             alt="avatar"

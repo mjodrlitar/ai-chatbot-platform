@@ -31,6 +31,10 @@ export default function Home() {
     const [bots, setBots] = useState<IBot[]>([]);
     const [reverse, setReverse] = useState(1);
     const [searchInput, setSearchInput] = useState("");
+
+    useEffect(() => {
+        console.log(user)
+    }, [user])
     
     async function getBots() {
         try {

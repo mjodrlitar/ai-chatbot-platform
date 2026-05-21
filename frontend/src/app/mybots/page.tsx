@@ -17,7 +17,7 @@ const newBot: IBot = {
     id: 0,
     name: "Новый бот",
     description: "Описание",
-    avatarURL: "https://via.placeholder.com/150",
+    avatarURL: { id: "", link: "https://via.placeholder.com/150" },
     tags: [],
 };
 
@@ -36,12 +36,12 @@ const MyBotsPage = () => {
     async function getData() {
         setIsLoading(true);
         try {
-            const userId = localStorage.getItem("userID")
+            const userId = localStorage.getItem("userID");
             const data = await listUserBots(userId);
             if (!data) {
                 throw new Error("Failed to get user bots");
             }
-            console.log(data)
+            console.log(data);
             setMyBots(data);
         } catch (error) {
             setMyBots(null);

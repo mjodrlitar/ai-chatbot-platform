@@ -31,7 +31,10 @@ export interface IBot {
 	firstMessage?: string;
 	scenario?: string;
 
-	avatarURL?: string | null;
+	avatarURL?: {
+		id: string,
+		link: string
+	} | null;
 	avatar?: File | null;
 
 	is_public?: boolean | false;
@@ -50,7 +53,10 @@ export interface IPersona {
 	id: number;
 	name?: string;
 	description?: string;
-	avatarURL?: string | null;
+	avatarURL?: {
+		id: string,
+		link: string
+	} | null;
 	avatar?: File | null
 }
 

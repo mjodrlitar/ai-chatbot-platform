@@ -20,8 +20,8 @@ const newPersona: IPersona = {
     id: 0,
     name: "Новая персона",
     description: "Описание персоны",
-    avatarURL: "https://via.placeholder.com/150",
-    avatar: null
+    avatarURL: { id: "", link: "https://via.placeholder.com/150" },
+    avatar: null,
 };
 
 const NewPersonaSettings = ({

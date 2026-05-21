@@ -11,13 +11,11 @@ import { IBot } from "@/interfaces/entries";
 
 export default function useBotService() {
     const createBot = async (fields: IBot) => {
-        console.log("FIELDS: ", fields);
         const result = await gqlRequest<any>(CREATE_CHATBOT_MUTATION, {
             fields: {
                 id: fields.id ?? `bot-${Date.now()}`,
                 name: fields.name,
                 publicDescription: fields.publicDescription ?? "",
-                avatarURL: fields.avatarURL ?? "",
                 isPublic: fields.is_public ?? false,
                 isHiddenInfo: fields.hide_info ?? false,
                 localname: fields.name,
@@ -27,6 +25,12 @@ export default function useBotService() {
                 tags: fields.tags ?? [],
             },
         });
+
+        if (result && fields.avatar) {
+            await uploadBotAvatar(result.createChatbot.id, fields.avatar)
+        }
+
+                console.log("FIELDS: ", result);
         return result.createChatbot;
     };
 
