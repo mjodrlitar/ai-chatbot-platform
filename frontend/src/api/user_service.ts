@@ -16,7 +16,7 @@ interface UserFields {
 
 export default function useUserService() {
     const readUser = async (id: string) => {
-        const result = await gqlRequest<any>(GET_USER_QUERY, { id });
+        const result = await gqlRequest<any>(GET_USER_QUERY, { id }, true);
         console.log(result);
         return result.getUser;
     };
@@ -34,7 +34,8 @@ export default function useUserService() {
                 email: data.email,
                 description: data.description,
             },
-        });
+            
+        }, true);
 
         // 2. Если есть файл, загружаем его (Multipart запрос)
         if (data.avatarFile && data.avatarFile instanceof File) {
@@ -58,7 +59,7 @@ export default function useUserService() {
     const deleteUser = async () => {
         const result = await gqlRequest<any>(DELETE_USER_MUTATION, {
             id: "user-1",
-        });
+        }, true);
         localStorage.removeItem(ACCESS_TOKEN);
         localStorage.removeItem(REFRESH_TOKEN);
         localStorage.removeItem("userID");

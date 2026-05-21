@@ -24,7 +24,7 @@ export default function useBotService() {
                 scenario: fields.scenario ?? "",
                 tags: fields.tags ?? [],
             },
-        });
+        }, true);
 
         if (result && fields.avatar) {
             await uploadBotAvatar(result.createChatbot.id, fields.avatar)
@@ -35,6 +35,7 @@ export default function useBotService() {
     };
 
     const readBot = async (pk: string) => {
+        console.log(pk)
         const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
         return result.getChatBot;
     };
@@ -66,7 +67,7 @@ export default function useBotService() {
                 tags: fields.tags,
                 // avatarURL не передаём — загружаем отдельно
             },
-        });
+        }, true);
 
         // 2. Если есть файл — загружаем аватар
         if (fields.avatar && fields.avatar instanceof File) {
@@ -79,7 +80,7 @@ export default function useBotService() {
     const deleteBot = async (pk: string) => {
         const result = await gqlRequest<any>(DELETE_CHATBOT_MUTATION, {
             id: pk,
-        });
+        }, true);
         return result.deleteChatbot;
     };
 
@@ -91,14 +92,14 @@ export default function useBotService() {
     ) => {
         const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, {
             id: userId,
-        });
+        }, true);
         return result.getBotsList;
     };
 
     const listUserBots = async (userId: string) => {
         const result = await gqlRequest<any>(GET_BOTS_LIST_QUERY, {
             id: userId,
-        });
+        }, true);
         return result.getBotsList;
     };
 

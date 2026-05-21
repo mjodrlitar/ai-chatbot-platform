@@ -1,5 +1,5 @@
 // lib/graphql_client.ts
-'use server'
+"use server";
 
 import { GraphQLClient, RequestDocument } from "graphql-request";
 import { ACCESS_TOKEN, env_api } from "./consts";
@@ -13,16 +13,19 @@ const client = new GraphQLClient(env_api ?? "");
  */
 export async function gqlRequest<T = any>(
     document: RequestDocument,
-    variables?: Record<string, any>
+    variables?: Record<string, any>,
+    required: boolean = false,
 ): Promise<T> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(ACCESS_TOKEN);
+    if (required) {
+        const cookieStore = await cookies();
+        const token = cookieStore.get(ACCESS_TOKEN);
 
-    if (!token) throw new Error("No Access Token");
+        if (!token) throw new Error("No Access Token");
 
-    // Устанавливаем заголовок перед запросом
-    client.setHeader("Authorization", `Bearer ${token.value}`);
+        client.setHeader("Authorization", `Bearer ${token.value}`);
+    }
 
+    console.log(100000)
     try {
         return await client.request<T>(document, variables);
     } catch (error: any) {
@@ -39,7 +42,7 @@ export async function gqlUpload<T = any>(
     query: string,
     variables: Record<string, any>,
     file: File,
-    fileKey: string = 'image'
+    fileKey: string = "image",
 ): Promise<T> {
     const cookieStore = await cookies();
     const token = cookieStore.get(ACCESS_TOKEN);
@@ -60,14 +63,14 @@ export async function gqlUpload<T = any>(
     });
 
     const formData = new FormData();
-    formData.append('operations', operations);
-    formData.append('map', map);
+    formData.append("operations", operations);
+    formData.append("map", map);
     formData.append(fileKey, file);
 
     // 2. Отправляем через fetch
     // Важно: НЕ устанавливайте Content-Type вручную, браузер/node сам добавит boundary
     const response = await fetch(env_api ?? "", {
-        method: 'POST',
+        method: "POST",
         headers: {
             Authorization: `Bearer ${token.value}`,
         },
