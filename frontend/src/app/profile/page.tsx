@@ -136,6 +136,7 @@ const ProfilePage = () => {
                                             width={120}
                                             height={120}
                                             className="rounded-2xl w-full h-full border-3 border-white/30 bg-white/10 transition-all duration-500"
+                                            unoptimized
                                         />
                                     )}
                                     <div className="absolute inset-0 bg-white/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

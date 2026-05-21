@@ -160,6 +160,7 @@ const BotSettings = ({
                                                     width={270}
                                                     height={270}
                                                     className="absolute rounded-xl"
+                                                    unoptimized
                                                 />
                                             )}
                                             <AvatarChange

@@ -112,6 +112,7 @@ const ChatInterface: React.FC = () => {
 											className="w-12 h-12 rounded-full object-cover ring-2 ring-purple-400/30"
 											width={40}
 											height={40}
+											unoptimized
 										/>}
 									</div>
 

@@ -121,6 +121,7 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                                     width={50}
                                     height={50}
                                     className="rounded-full border"
+                                    unoptimized
                                 />}
                                 <p>{persona.name}</p>
                             </button>

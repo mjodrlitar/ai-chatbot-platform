@@ -123,6 +123,7 @@ const BotPage = () => {
                                         width={200}
                                         height={200}
                                         className="border w-full border-amber-50 rounded-[10px]"
+                                        unoptimized
                                     />
                                 )}
                             

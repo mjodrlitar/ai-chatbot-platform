@@ -53,6 +53,7 @@ const ChatList = ({
 											alt={chat.chatbot.name}
 											width={40}
 											height={40}
+											unoptimized
 										/>
 
 										<span>{chat.chatbot.chatname}</span>

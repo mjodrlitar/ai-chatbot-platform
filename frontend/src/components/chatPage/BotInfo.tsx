@@ -72,6 +72,7 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
                                     className="w-full h-full rounded-full object-cover"
                                     width={40}
                                     height={40}
+                                    unoptimized
                                 />}
                             </div>
                             <div className="text-end">
