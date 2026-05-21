@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { setTheme } from "@/store/slices/themeSlice";
 import { RootState } from "@/store/store";
 import { openMessage } from "@/store/slices/messageSlice";
+import { clearCookie } from "@/api/graphql_client";
 
 const Sidebar = () => {
     const windowWidth = useWindow();
@@ -62,8 +63,10 @@ const Sidebar = () => {
 
     const dispatch = useDispatch();
 
-    function logOut(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
+    async function logOut(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
         event.preventDefault();
+
+        await clearCookie()
         localStorage.clear()
         
         dispatch(logout());

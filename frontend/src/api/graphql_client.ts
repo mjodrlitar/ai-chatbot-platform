@@ -16,6 +16,8 @@ export async function gqlRequest<T = any>(
     variables?: Record<string, any>,
     required: boolean = false,
 ): Promise<T> {
+
+    console.log("API: ", process.env.NEXT_PUBLIC_API_URL)
     if (required) {
         const cookieStore = await cookies();
         const token = cookieStore.get(ACCESS_TOKEN);
@@ -85,4 +87,11 @@ export async function gqlUpload<T = any>(
     }
 
     return result.data as T;
+}
+
+export async function clearCookie() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ACCESS_TOKEN);
+
+    if (token) cookieStore.delete(ACCESS_TOKEN)
 }
