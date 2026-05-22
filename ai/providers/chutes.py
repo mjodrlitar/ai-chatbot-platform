@@ -10,9 +10,7 @@ from utils.exceptions import (
 
 class ChutesProvider:
     def __init__(self):
-        self.session = aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=180)
-        )
+        self.session = aiohttp.ClientSession()
 
     async def close(self):
         if self.session and not self.session.closed:

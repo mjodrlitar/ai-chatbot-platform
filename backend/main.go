@@ -100,7 +100,7 @@ func main() {
 	server := &http.Server{
 		Addr:         ":" + graphQLPort,
 		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 30 * time.Second,
+		WriteTimeout: 0,
 		IdleTimeout:  120 * time.Second,
 	}
 

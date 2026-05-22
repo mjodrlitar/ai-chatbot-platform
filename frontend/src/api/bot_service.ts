@@ -36,7 +36,7 @@ export default function useBotService() {
 
     const readBot = async (pk: string) => {
         console.log(pk)
-        const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk });
+        const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk }, true);
         return result.getChatBot;
     };
 
