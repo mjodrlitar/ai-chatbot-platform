@@ -30,12 +30,10 @@ export default function useBotService() {
             await uploadBotAvatar(result.createChatbot.id, fields.avatar)
         }
 
-                console.log("FIELDS: ", result);
         return result.createChatbot;
     };
 
     const readBot = async (pk: string) => {
-        console.log(pk)
         const result = await gqlRequest<any>(GET_CHATBOT_QUERY, { id: pk }, true);
         return result.getChatBot;
     };

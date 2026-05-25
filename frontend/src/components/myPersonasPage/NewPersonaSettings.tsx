@@ -57,8 +57,6 @@ const NewPersonaSettings = ({
 
             const response = await createPersona(personaInfo, userId);
 
-            console.log(response);
-
             if (!response) {
                 throw new Error("Failed to create persona");
             }

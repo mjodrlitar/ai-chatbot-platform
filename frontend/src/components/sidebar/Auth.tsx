@@ -36,7 +36,7 @@ const Auth = () => {
 
 			if (!isValidate) {
 				setCodeErrors(codeError);
-				throw new Error("Invalid data");
+				return
 			}
 
 			const {status, result} = await login(loginEmail, loginPassword);

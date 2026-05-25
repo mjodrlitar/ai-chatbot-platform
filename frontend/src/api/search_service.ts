@@ -20,7 +20,6 @@ export default function useSearchService() {
       },
     });
 
-    console.log("RESULT: ", result)
 
     return result.searchBots;
   };

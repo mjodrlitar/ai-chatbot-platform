@@ -41,7 +41,6 @@ const MyBotsPage = () => {
             if (!data) {
                 throw new Error("Failed to get user bots");
             }
-            console.log(data);
             setMyBots(data);
         } catch (error) {
             setMyBots(null);

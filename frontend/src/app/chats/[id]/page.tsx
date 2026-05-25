@@ -47,10 +47,6 @@ const Chat = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        console.log(messages)
-    }, [messages])
-
-    useEffect(() => {
         setUserDevice(windowWidth);
     }, [windowWidth]);
 
@@ -141,7 +137,6 @@ const Chat = () => {
                     return m;
                 });
 
-                console.log(res);
                 return [...res, response];
             });
         } catch (error) {

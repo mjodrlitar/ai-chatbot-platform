@@ -37,7 +37,6 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
             if (!sessionsResponse) {
                 throw new Error("Failed to get sessions");
             }
-            console.log("SESSIONS: ", sessionsResponse)
 
             const session = sessionsResponse.find(
                 (session) =>
@@ -72,7 +71,6 @@ const CreateSession = ({ setIsCreatingSession, botID }) => {
                 const userId = localStorage.getItem("userID")
 
                 const response = await listPersonas(userId);
-                console.log("PERSONAS: ", response)
 
                 if (!response) throw new Error("Failed to get list personas");
 

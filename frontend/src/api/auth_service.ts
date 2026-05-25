@@ -9,7 +9,6 @@ export const login = async (email: string, password: string) => {
         email,
         password,
     });
-    console.log("LOGIN: ", result);
 
     if (!result.loginUser?.token) throw new Error("No token in response");
     (await cookies()).set(ACCESS_TOKEN, result.loginUser.token, {

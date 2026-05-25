@@ -53,8 +53,6 @@ const BotPage = () => {
                 setIsLoading(true);
                 const response = await readBot(params.id as string);
 
-                console.log("BOT: ", response);
-
                 if (!response) {
                     throw new Error("Failed to get bot");
                 }

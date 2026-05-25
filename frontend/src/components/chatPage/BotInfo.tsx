@@ -18,8 +18,6 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
     const {deleteSession} = useSessionService()
 
-    console.log(chatInfo)
-
     useEffect(() => {
         setUserDevice(windowWidth);
     }, [windowWidth]);
@@ -41,8 +39,6 @@ const BotInfo = ({ setShowBotInfo, chatInfo }) => {
     async function handleDelete() {
         try {
             const response = await deleteSession(chatInfo.id)
-
-            console.log(response)
 
             dispatch(removeChat(chatInfo.id))
             dispatch(openMessage("Чат удалён"))

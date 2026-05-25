@@ -17,7 +17,6 @@ export async function gqlRequest<T = any>(
     required: boolean = false,
 ): Promise<T> {
 
-    console.log("API: ", process.env.NEXT_PUBLIC_API_URL)
     if (required) {
         const cookieStore = await cookies();
         const token = cookieStore.get(ACCESS_TOKEN);
@@ -27,7 +26,6 @@ export async function gqlRequest<T = any>(
         client.setHeader("Authorization", `Bearer ${token.value}`);
     }
 
-    console.log(100000)
     try {
         return await client.request<T>(document, variables);
     } catch (error: any) {

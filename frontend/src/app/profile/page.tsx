@@ -30,10 +30,6 @@ const ProfilePage = () => {
     
     const [pendingAvatarFile, setPendingAvatarFile] = useState<File>(null);
 
-    useEffect(() => {
-        console.log(pendingAvatarFile)
-    }, [pendingAvatarFile])
-
     async function getUserData() {
         const userId = localStorage.getItem("userID")
         if (!userId) return;
@@ -41,7 +37,7 @@ const ProfilePage = () => {
         setIsLoading(true);
         try {
             const response = await readUser(userId);
-            console.log("RESPONSE: ", response)
+
             if (!response) throw new Error("Failed to get user data");
             
             setInitialData(response);
@@ -69,8 +65,6 @@ const ProfilePage = () => {
                 description: userInfo.description,
                 avatarFile: pendingAvatarFile, // ✅ Файл идёт отдельно
             });
-
-            console.log("RESPONSE: ", response)
 
             if (!response) throw new Error("Failed to update user");
 

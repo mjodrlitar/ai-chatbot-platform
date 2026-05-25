@@ -41,7 +41,6 @@ export default function Settings({ setOpenSettings }: ISettingsProps) {
             const userId = localStorage.getItem("userID");
             const response = await GET(userId);
 
-            console.log(response);
         } catch (error) {
             console.error(error);
             dispatch(openMessage("Не удалось загрузить список провайдеров"));

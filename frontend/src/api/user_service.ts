@@ -17,7 +17,6 @@ interface UserFields {
 export default function useUserService() {
     const readUser = async (id: string) => {
         const result = await gqlRequest<any>(GET_USER_QUERY, { id }, true);
-        console.log(result);
         return result.getUser;
     };
 

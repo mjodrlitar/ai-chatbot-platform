@@ -48,10 +48,6 @@ const Sidebar = () => {
         }
     }, []);
 
-    useEffect(() => {
-        console.log(user.user)
-    }, [user.user])
-
     function collapse() {
         setCollapse((isCollapsed) => !isCollapsed);
     }

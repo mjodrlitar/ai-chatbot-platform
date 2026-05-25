@@ -44,7 +44,6 @@ const Message = ({
         e.preventDefault();
 
         try {
-            console.log(message.id);
 
             const response = await deleteMessage(message.id);
 

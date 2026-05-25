@@ -31,12 +31,6 @@ export default function Home() {
     const [bots, setBots] = useState<IBot[]>([]);
     const [reverse, setReverse] = useState(1);
     const [searchInput, setSearchInput] = useState("");
-
-    useEffect(() => {
-        console.log(user)
-        console.log("РЕАЛЬНЫЙ URL ИЗ ENV:", process.env.NEXT_PUBLIC_API_URL);
-    }, [user])
-    
     async function getBots() {
         try {
             if (!next) {
@@ -54,8 +48,6 @@ export default function Home() {
                 reverse,
                 selectedTags,
             );
-
-            console.log(data)
 
             setNext(data.next);
             setBots(data.items); //TODO
