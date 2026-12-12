@@ -39,7 +39,7 @@ Nginx proxies requests to the web frontend. The browser uses a separately config
 | Development infrastructure | Docker Compose, Nginx |
 | Backend testing | Go testing, in-memory SQLite |
 
-## My contribution — Maxim mjodrlitar (Go Backend Developer)
+## My contribution as a backend dev
 
 I was responsible for the core Go backend in this team project. My work included:
 
