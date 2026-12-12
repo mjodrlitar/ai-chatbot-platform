@@ -127,9 +127,6 @@ export default function Settings({ setOpenSettings }: ISettingsProps) {
                                     type="password"
                                     className="w-full p-3 border rounded-sm"
                                     placeholder="API провайдера"
-                                    value={
-                                        "REDACTED"
-                                    }
                                 />
                             </label>
                             <label htmlFor="model" className="space-y-3 w-full">

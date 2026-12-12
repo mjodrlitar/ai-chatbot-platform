@@ -26,7 +26,6 @@ class ChutesProvider:
 
         headers = {
                 "Content-Type": "application/json",
-                # REDACTED
                 "Authorization": f"Bearer {provider.APIKey}"
             }
         
